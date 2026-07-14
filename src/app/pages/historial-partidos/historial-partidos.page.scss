@@ -1,0 +1,498 @@
+.totales-globales {
+  margin-bottom: 1.5rem;
+}
+
+.total-card {
+  border-radius: 16px;
+  padding: 1rem;
+  margin: 0.4rem;
+  backdrop-filter: blur(8px);
+
+  ion-icon {
+    font-size: 1.8rem;
+    margin-bottom: 0.3rem;
+  }
+
+  .total-label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin: 0.2rem 0;
+    opacity: 0.8;
+  }
+
+  .total-valor {
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin: 0;
+  }
+
+  &.ingreso {
+    background: rgba(0, 255, 120, 0.1);
+    border: 1px solid rgba(0, 255, 120, 0.3);
+    color: rgb(0, 220, 100);
+  }
+
+  &.egreso {
+    background: rgba(255, 60, 60, 0.1);
+    border: 1px solid rgba(255, 60, 60, 0.3);
+    color: rgb(255, 100, 100);
+  }
+
+  &.balance-positivo {
+    background: rgba(0, 180, 255, 0.1);
+    border: 1px solid rgba(0, 180, 255, 0.3);
+    color: rgb(0, 200, 255);
+  }
+
+  &.balance-negativo {
+    background: rgba(255, 140, 0, 0.1);
+    border: 1px solid rgba(255, 140, 0, 0.3);
+    color: rgb(255, 160, 0);
+  }
+}
+
+.resumen-filtrado {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 12px;
+  padding: 0.7rem 1rem;
+  margin-bottom: 1rem;
+  color: white;
+  font-size: 0.9rem;
+
+  ion-icon {
+    color: rgba(255, 190, 90, 0.9);
+    font-size: 1.1rem;
+  }
+
+  .resumen-label {
+    font-weight: 600;
+    color: rgba(255, 190, 90, 0.9);
+  }
+
+  .resumen-sep {
+    opacity: 0.4;
+  }
+
+  .resumen-total {
+    font-weight: 700;
+    color: rgb(0, 220, 100);
+  }
+}
+
+.banner-vencer {
+  border-radius: 14px;
+  border: 1px solid rgba(255, 190, 50, 0.35);
+  background: rgba(255, 160, 0, 0.07);
+  margin-bottom: 1.2rem;
+  overflow: hidden;
+  transition: all 0.3s ease;
+
+  .banner-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.75rem 1rem;
+    cursor: pointer;
+
+    &:hover {
+      background: rgba(255, 190, 50, 0.08);
+    }
+  }
+
+  .banner-titulo {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: rgb(255, 190, 50);
+    font-weight: 600;
+    font-size: 0.95rem;
+
+    ion-icon {
+      font-size: 1.1rem;
+    }
+  }
+
+  .banner-badge {
+    background: rgba(255, 190, 50, 0.2);
+    border: 1px solid rgba(255, 190, 50, 0.4);
+    border-radius: 20px;
+    padding: 1px 8px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: rgb(255, 190, 50);
+  }
+
+  .banner-toggle {
+    color: rgba(255, 190, 50, 0.7);
+    font-size: 1rem;
+  }
+
+  .banner-lista {
+    border-top: 1px solid rgba(255, 190, 50, 0.15);
+    padding: 0.5rem 0;
+  }
+
+  .banner-seccion-titulo {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    padding: 0.5rem 1rem 0.3rem;
+    opacity: 0.85;
+
+    &.rojo {
+      color: rgb(255, 100, 100);
+    }
+
+    &.amarillo {
+      color: rgb(255, 190, 50);
+    }
+
+    ion-icon {
+      font-size: 0.9rem;
+    }
+  }
+
+  .banner-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.45rem 1rem;
+    font-size: 0.88rem;
+    color: rgba(255, 255, 255, 0.85);
+
+    &:not(:last-child) {
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    &.atrasado {
+      background: rgba(255, 60, 60, 0.05);
+      border-left: 3px solid rgba(255, 60, 60, 0.4);
+      padding-left: calc(1rem - 3px);
+    }
+  }
+
+  .banner-correlativo {
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.55);
+    font-size: 0.8rem;
+    font-family: monospace;
+  }
+
+  .banner-club {
+    font-weight: 600;
+    color: white;
+  }
+
+  .banner-monto {
+    color: rgb(0, 220, 100);
+    font-weight: 600;
+  }
+
+  .banner-fecha {
+    color: rgb(255, 190, 50);
+    font-size: 0.82rem;
+  }
+
+  .banner-sep {
+    opacity: 0.3;
+  }
+}
+
+.tabla-scroll {
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  border-radius: 12px;
+}
+
+.header-row {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.25);
+  padding-bottom: 0.5rem;
+  margin-bottom: 0.4rem;
+
+  ion-col {
+    color: white !important;
+    font-weight: 700;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+}
+
+.data-row {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  padding: 0.4rem 0;
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 0.88rem;
+  align-items: center;
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+.desktop-only {
+  display: block;
+}
+
+.mobile-only {
+  display: none;
+}
+
+.mov-card {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 16px;
+  padding: 14px;
+  margin-bottom: 12px;
+  backdrop-filter: blur(8px);
+}
+
+.mov-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.mov-card-id {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: white;
+}
+
+.mov-card-id small {
+  color: rgba(255,255,255,0.6);
+}
+
+.mov-card-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: flex-end;
+}
+
+.mov-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.mov-card-club {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.mov-card-simple {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.mov-label {
+  font-size: 0.75rem;
+  color: rgba(255,255,255,0.55);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.mov-value {
+  color: white;
+  font-weight: 600;
+}
+
+.mov-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.club-resumen {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.club-logo {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.08);
+  padding: 2px;
+  border: 1px solid rgba(255,255,255,0.12);
+}
+
+.club-logo.mini {
+  width: 22px;
+  height: 22px;
+}
+
+.texto-suave {
+  color: rgba(255,255,255,0.45);
+}
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(0, 0, 0, 0.58);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  backdrop-filter: blur(4px);
+}
+
+.modal-card {
+  width: min(720px, 100%);
+  max-height: 90vh;
+  overflow-y: auto;
+  background: #1f1f1f;
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 18px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.35);
+  color: white;
+}
+
+.modal-header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  background: rgba(31,31,31,0.96);
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+  backdrop-filter: blur(6px);
+
+  span {
+    font-weight: 700;
+    color: white;
+  }
+}
+
+.modal-body {
+  padding: 18px;
+}
+
+.ficha-fila {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+
+  span {
+    color: rgba(255,255,255,0.68);
+    font-size: 0.92rem;
+  }
+
+  strong {
+    color: white;
+    text-align: right;
+  }
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+.ficha-subtitulo {
+  margin-top: 18px;
+  margin-bottom: 10px;
+  font-weight: 700;
+  color: white;
+}
+
+.ficha-registro {
+  display: grid;
+  grid-template-columns: 1fr 1.5fr 1fr auto;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+.ficha-fila-club {
+  align-items: flex-start;
+}
+
+.ficha-acciones {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255,255,255,0.08);
+}
+
+.verde {
+  color: rgb(0, 220, 100) !important;
+}
+
+.amarillo {
+  color: rgb(255, 190, 50) !important;
+}
+
+.rojo {
+  color: rgb(255, 100, 100) !important;
+}
+
+@media (max-width: 991px) {
+  .desktop-only {
+    display: none;
+  }
+
+  .mobile-only {
+    display: block;
+  }
+}
+
+@media (max-width: 768px) {
+  .modal-card {
+    width: 100%;
+    max-height: 92vh;
+    border-radius: 16px;
+  }
+
+  .modal-body {
+    padding: 14px;
+  }
+
+  .ficha-fila {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .ficha-fila strong {
+    text-align: left;
+  }
+
+  .ficha-registro {
+    grid-template-columns: 1fr;
+  }
+
+  .club-resumen {
+    flex-wrap: wrap;
+  }
+}

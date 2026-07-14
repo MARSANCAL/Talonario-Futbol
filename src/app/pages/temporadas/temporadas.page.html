@@ -1,0 +1,156 @@
+<ion-content class="fondo">
+  <ion-button class="action-btn1 gold btn-volver" (click)="volver()">
+    <ion-icon name="arrow-back-outline"></ion-icon>
+    Volver
+  </ion-button>
+
+  <div class="contenedor">
+    <ion-card class="card-form">
+      <h1 class="ion-text-center">Formulario de Temporadas</h1>
+
+      <ion-card-content>
+        <form *ngIf="form" [formGroup]="form">
+          <ion-grid>
+
+            <!-- NOMBRE -->
+            <ion-row>
+              <ion-col size="12" size-md="6">
+                <ion-input
+                  formControlName="Nombre"
+                  fill="outline"
+                  label="Nombre *"
+                  labelPlacement="stacked"
+                  placeholder="Escribe el nombre">
+                </ion-input>
+
+                <ion-text
+                  color="danger"
+                  *ngIf="form.get('Nombre')?.touched && form.get('Nombre')?.hasError('required')">
+                  <small>Nombre obligatorio</small>
+                </ion-text>
+              </ion-col>
+            </ion-row>
+
+            <!-- FECHAS -->
+            <ion-row>
+              <ion-col size="12" size-md="6">
+                <ion-input
+                  type="date"
+                  formControlName="fechaInicio"
+                  fill="outline"
+                  label="Fecha de Inicio *"
+                  labelPlacement="stacked">
+                </ion-input>
+
+                <ion-text
+                  color="danger"
+                  *ngIf="form.get('fechaInicio')?.touched && form.get('fechaInicio')?.hasError('required')">
+                  <small>Fecha de inicio obligatoria</small>
+                </ion-text>
+
+                <ion-text
+                  color="danger"
+                  *ngIf="form.get('fechaInicio')?.touched && form.get('fechaInicio')?.hasError('fechaInicioMenorHoy')">
+                  <small>La fecha de inicio debe ser igual o mayor a hoy</small>
+                </ion-text>
+              </ion-col>
+
+              <ion-col size="12" size-md="6">
+                <ion-input
+                  type="date"
+                  formControlName="FechaTermino"
+                  fill="outline"
+                  label="Fecha de Término *"
+                  labelPlacement="stacked">
+                </ion-input>
+
+                <ion-text
+                  color="danger"
+                  *ngIf="form.get('FechaTermino')?.touched && form.get('FechaTermino')?.hasError('required')">
+                  <small>Fecha de término obligatoria</small>
+                </ion-text>
+
+                <ion-text
+                  color="danger"
+                  *ngIf="form.get('FechaTermino')?.touched && form.hasError('fechaTerminoInvalida')">
+                  <small>La fecha de término debe ser mínimo 1 día después de la fecha de inicio</small>
+                </ion-text>
+
+                <ion-text
+  color="danger"
+  *ngIf="form.get('fechaInicio')?.touched && form.hasError('temporadaCruzada')">
+  <small>La fecha seleccionada entra en conflicto con una temporada existente</small>
+</ion-text>
+              </ion-col>
+            </ion-row>
+
+            <!-- DETALLE DE CRUCE -->
+            <ion-row *ngIf="form.hasError('temporadaCruzada') && temporadaCruzadaInfo">
+  <ion-col size="12">
+    <ion-card class="conflicto-card">
+      <ion-card-content>
+        <h3>Temporada en conflicto</h3>
+
+        <p>
+          <strong>Nombre:</strong>
+          {{ temporadaCruzadaInfo.nombre }}
+        </p>
+
+        <p>
+          <strong>Fecha inicio:</strong>
+          {{ temporadaCruzadaInfo.fechaInicio }}
+        </p>
+
+        <p>
+          <strong>Fecha término:</strong>
+          {{ temporadaCruzadaInfo.fechaTermino }}
+        </p>
+
+        <p *ngIf="form.get('fechaInicio')?.value">
+          <strong>Fecha de inicio elegida:</strong>
+          {{ form.get('fechaInicio')?.value }}
+        </p>
+
+        <p *ngIf="form.get('FechaTermino')?.value">
+          <strong>Fecha de término elegida:</strong>
+          {{ form.get('FechaTermino')?.value }}
+        </p>
+      </ion-card-content>
+    </ion-card>
+  </ion-col>
+</ion-row>
+
+            <!-- OBSERVACIONES -->
+            <ion-row>
+              <ion-col size="12">
+                <ion-textarea
+                  formControlName="observaciones"
+                  fill="outline"
+                  label="Observaciones"
+                  labelPlacement="stacked"
+                  placeholder="Opcional..."
+                  [rows]="3">
+                </ion-textarea>
+              </ion-col>
+            </ion-row>
+
+            <!-- BOTÓN -->
+            <ion-row class="ion-justify-content-center">
+              <ion-col size="8" size-md="8">
+                <ion-button
+                  class="action-btn red"
+                  expand="block"
+                  [disabled]="form.invalid || guardando"
+                  (click)="guardar()">
+                  <ion-icon slot="start" name="exit-outline"></ion-icon>
+                  {{ guardando ? 'Guardando...' : (modoEditar ? 'Guardar Cambios' : 'Crear Temporada') }}
+                </ion-button>
+              </ion-col>
+            </ion-row>
+
+          </ion-grid>
+        </form>
+      </ion-card-content>
+    </ion-card>
+  </div>
+</ion-content>

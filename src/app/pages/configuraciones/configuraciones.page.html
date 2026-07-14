@@ -1,0 +1,353 @@
+<ion-content class="fondo">
+
+  <ion-col size="1">
+    <ion-button class="action-btn1 red" (click)="cerrarSesion()">
+      Cerrar Sesión
+    </ion-button>
+  </ion-col>
+
+  <!-- CARD HEADER -->
+  <div class="contenedor gold">
+    <ion-card class="main-card">
+      <ion-grid>
+        <ion-row class="ion-align-items-center">
+          <ion-col size="4" offset="1">
+            <ion-img
+              alt="Logo Club"
+              style="width: 250px; height: 320px; object-fit: cover;"
+              src="../../../assets/img/logo-asofutvina.png">
+            </ion-img>
+          </ion-col>
+          <ion-col size="6">
+            <h1 style="font-size: 40px;">Asociación de Futbol</h1>
+            <h2>Sistema de gestión integral - 17 Clubes - 3 Categorías</h2>
+            <p>Fundado en 1956 | Miembro Asociación Viña del Mar 📍</p>
+          </ion-col>
+        </ion-row>
+      </ion-grid>
+
+      <ion-grid class="ion-margin-bottom">
+        <ion-row class="ion-justify-content-center">
+          <ion-col size="4">
+            <ion-button class="action-btn gold" expand="block" size="large"
+              (click)="ir('/temporadas')">
+              Crear Temporada
+            </ion-button>
+          </ion-col>
+          <ion-col size="4">
+            <ion-button class="action-btn red" expand="block" size="large"
+              (click)="ir('/partidos')">
+              Crear Partido
+            </ion-button>
+          </ion-col>
+          <ion-col size="4">
+            <ion-button class="action-btn green" expand="block" size="large"
+              (click)="ir('/historial-partidos')">
+              Historial Partidos
+            </ion-button>
+          </ion-col>
+        </ion-row>
+      </ion-grid>
+    </ion-card>
+  </div>
+
+  <!-- CARD ACORDEÓN -->
+  <div class="contenedor">
+    <ion-card class="main-card">
+
+      <h1 class="ion-text-center titulo">Historial de Temporadas y Partidos</h1>
+
+      <ion-card-content>
+
+        <!-- BUSCADOR -->
+        <ion-grid>
+          <ion-row class="ion-justify-content-center">
+            <ion-col size="12" size-md="8">
+              <ion-searchbar
+                [value]="terminoBusqueda"
+                placeholder="Buscar por equipo, correlativo, división..."
+                (ionInput)="buscar($event)"
+                style="--background: rgba(255,255,255,0.07);
+                       --color: white;
+                       --placeholder-color: rgba(255,255,255,0.4);
+                       --border-radius: 12px;
+                       --icon-color: rgba(255,255,255,0.4);
+                       --clear-button-color: rgba(255,255,255,0.4);">
+              </ion-searchbar>
+            </ion-col>
+          </ion-row>
+        </ion-grid>
+
+        <!-- FILTROS -->
+        <ion-grid class="filtros">
+          <ion-row>
+
+
+            <ion-col size="12" size-md="4">
+              <ion-select [(ngModel)]="filtroDivision" fill="outline"
+                        label="División" labelPlacement="stacked"
+                        (ionChange)="onDivisionChange()">
+                <ion-select-option value="todos">Todas</ion-select-option>
+                <ion-select-option *ngFor="let d of divisiones" [value]="d">
+                  {{ d }}
+                </ion-select-option>
+              </ion-select>
+            </ion-col>
+
+            <ion-col size="12" size-md="4">
+              <ion-select [(ngModel)]="filtroSubdivision" fill="outline"
+                  label="Subdivisión" labelPlacement="stacked"
+                  [disabled]="filtroDivision === 'todos'"
+                  (ionChange)="aplicarFiltros()">
+                <ion-select-option value="todos">Todas</ion-select-option>
+                <ion-select-option *ngFor="let s of subdivisiones" [value]="s">
+                  {{ s }}
+                </ion-select-option>
+              </ion-select>
+            </ion-col>
+
+          </ion-row>
+
+          <ion-row>
+            <ion-col size="12" class="ion-text-right">
+              <ion-button fill="clear" color="medium" size="small"
+                (click)="limpiarFiltros()">
+                <ion-icon slot="start" name="refresh-outline"></ion-icon>
+                Limpiar filtros
+              </ion-button>
+            </ion-col>
+          </ion-row>
+        </ion-grid>
+
+        <!-- MENSAJE -->
+        <div *ngIf="mensaje" class="ion-text-center ion-padding-bottom">
+          <ion-text [color]="mensajeColor">
+            <strong>{{ mensaje }}</strong>
+          </ion-text>
+        </div>
+
+        <!-- SIN RESULTADOS -->
+        <div *ngIf="datosAgrupados.length === 0"
+             class="ion-text-center ion-padding">
+          <ion-icon name="document-outline" size="large"></ion-icon>
+          <p>No hay registros para los filtros seleccionados.</p>
+        </div>
+
+        <!-- ACORDEÓN: AÑO → TEMPORADA → PARTIDOS -->
+        <ion-accordion-group *ngIf="datosAgrupados.length > 0">
+
+          <ion-accordion *ngFor="let grupo of datosAgrupados"
+                         [value]="grupo.anio">
+
+            <!-- NIVEL 1: AÑO -->
+            <ion-item slot="header" class="acord-anio">
+              <ion-icon name="calendar-outline" slot="start"
+                style="color: rgb(255,190,50); margin-right: 8px;">
+              </ion-icon>
+              <ion-label>
+                <strong style="color: white; font-size: 1rem;">
+                  {{ grupo.anio }}
+                </strong>
+                <p style="color: rgba(255,255,255,0.45); font-size: 0.78rem;">
+                  {{ grupo.temporadas.length }} temporada(s)
+                </p>
+              </ion-label>
+            </ion-item>
+
+            <!-- NIVEL 2: TEMPORADAS -->
+            <div slot="content" class="acord-anio-content">
+
+              <div *ngFor="let temp of grupo.temporadas"
+                   class="acord-temporada">
+
+                <!-- Header temporada -->
+                <div class="acord-temp-header"
+                     (click)="toggleTemporada(temp)">
+                  <div class="acord-temp-titulo">
+                    <ion-icon name="trophy-outline"
+                      style="color: rgb(0,180,255);">
+                    </ion-icon>
+                    <span>{{ temp.nombre }}</span>
+                    <span class="acord-badge">
+                      {{ temp.partidos.length }} partido(s)
+                    </span>
+                  </div>
+                  <div class="acord-temp-acciones">
+                    <ion-button fill="clear" size="small" color="primary"
+                      (click)="$event.stopPropagation(); verFichaTemporada(temp)">
+                      <ion-icon name="document-text-outline"></ion-icon>
+                    </ion-button>
+                    <ion-button fill="clear" size="small" color="warning"
+                      (click)="$event.stopPropagation(); editarTemporada(temp)">
+                      <ion-icon name="create-outline"></ion-icon>
+                    </ion-button>
+                    <ion-button fill="clear" size="small" color="danger"
+                      (click)="$event.stopPropagation(); eliminarTemporada(temp)">
+                      <ion-icon name="trash-outline"></ion-icon>
+                    </ion-button>
+                    <ion-icon
+                      [name]="temp.expandido ? 'chevron-up-outline' : 'chevron-down-outline'"
+                      style="color: rgba(255,255,255,0.4); font-size: 1rem;">
+                    </ion-icon>
+                  </div>
+                </div>
+
+                <!-- NIVEL 3: PARTIDOS -->
+                <div class="acord-partidos" *ngIf="temp.expandido">
+
+                  <div *ngIf="temp.partidos.length === 0"
+                       class="partido-vacio">
+                    Sin partidos registrados
+                  </div>
+
+                  <div *ngFor="let p of temp.partidos" class="partido-fila">
+                    <div class="partido-info">
+  <div class="partido-clubes">
+    <div class="club-item">
+      <img
+        [src]="getLogoClub(p.equipoLocal)"
+        [alt]="p.equipoLocal"
+        class="club-logo">
+      <span class="club-nombre">{{ p.equipoLocal }}</span>
+    </div>
+
+    <span class="partido-vs">vs</span>
+
+    <div class="club-item">
+      <img
+        [src]="getLogoClub(p.equipoVisitante)"
+        [alt]="p.equipoVisitante"
+        class="club-logo">
+      <span class="club-nombre">{{ p.equipoVisitante }}</span>
+    </div>
+  </div>
+
+  <div class="partido-meta">
+    <span class="partido-fecha">{{ p.fecha }}</span>
+    <span class="partido-sep">·</span>
+    <span class="partido-division">{{ p.division }}</span>
+    <span *ngIf="p.subdivision" class="partido-sep">·</span>
+    <span *ngIf="p.subdivision" class="partido-division" style="opacity: 0.7;">
+      {{ p.subdivision }}
+    </span>
+  </div>
+</div>
+                    <div class="partido-acciones">
+                      <ion-button fill="clear" size="small" color="primary"
+                        (click)="verFichaPartido(p, temp.nombre)">
+                        <ion-icon name="document-text-outline"></ion-icon>
+                      </ion-button>
+                      <ion-button fill="clear" size="small" color="warning"
+                        (click)="editarPartido(p)">
+                        <ion-icon name="create-outline"></ion-icon>
+                      </ion-button>
+                      <ion-button fill="clear" size="small" color="danger"
+                        (click)="eliminarPartido(p)">
+                        <ion-icon name="trash-outline"></ion-icon>
+                      </ion-button>
+                    </div>
+                  </div>
+
+                </div>
+              </div>
+
+            </div>
+          </ion-accordion>
+
+        </ion-accordion-group>
+
+      </ion-card-content>
+    </ion-card>
+  </div>
+
+  <!-- MODAL FICHA -->
+  <div class="modal-overlay" *ngIf="fichaVisible" (click)="cerrarFicha()">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+
+      <div class="modal-header">
+        <span>Ficha {{ fichaItem?._tipo }} — {{ fichaItem?.correlativo }}</span>
+        <ion-button fill="clear" size="small" (click)="cerrarFicha()">
+          <ion-icon name="close-outline"></ion-icon>
+        </ion-button>
+      </div>
+
+      <div class="modal-body" *ngIf="fichaItem">
+
+        <ng-container *ngIf="fichaItem._tipo === 'Temporada'">
+          <div class="ficha-fila">
+            <span>Nombre</span>
+            <strong>{{ fichaItem.nombre }}</strong>
+          </div>
+          <div class="ficha-fila">
+            <span>Año</span>
+            <strong>{{ obtenerAnio(fichaItem.fechaInicio) }}</strong>
+          </div>
+          <div class="ficha-fila">
+            <span>Fecha inicio</span>
+            <strong>{{ fichaItem.fechaInicio }}</strong>
+          </div>
+          <div class="ficha-fila">
+            <span>Fecha término</span>
+            <strong>{{ fichaItem.fechaTermino }}</strong>
+          </div>
+          <div class="ficha-fila">
+            <span>Observaciones</span>
+            <strong>{{ fichaItem.observaciones || 'Sin observaciones' }}</strong>
+          </div>
+        </ng-container>
+
+        <ng-container *ngIf="fichaItem._tipo === 'Partido'">
+          <div class="ficha-fila">
+            <span>Temporada</span>
+            <strong>{{ fichaItem.temporadaNombre }}</strong>
+          </div>
+          <div class="ficha-fila">
+            <span>División</span>
+            <strong>{{ fichaItem.division }}</strong>
+          </div>
+          <div class="ficha-fila">
+            <span>Subdivisión</span>
+            <strong>{{ fichaItem.subdivision || '—' }}</strong>
+          </div>
+          <div class="ficha-fila ficha-fila-encuentro">
+            <span>Encuentro</span>
+
+            <div class="ficha-encuentro">
+              <div class="club-item">
+                <img
+                  [src]="getLogoClub(fichaItem.equipoLocal)"
+                  [alt]="fichaItem.equipoLocal"
+                  class="club-logo mini">
+                <strong>{{ fichaItem.equipoLocal }}</strong>
+              </div>
+
+              <span class="partido-vs"> VS </span>
+
+              <div class="club-item">
+                <img
+                  [src]="getLogoClub(fichaItem.equipoVisitante)"
+                  [alt]="fichaItem.equipoVisitante"
+                  class="club-logo mini">
+                <strong>{{ fichaItem.equipoVisitante }}</strong>
+              </div>
+            </div>
+          </div>
+          <div class="ficha-fila">
+            <span>Fecha</span>
+            <strong>{{ fichaItem.fecha }}</strong>
+          </div>
+          <div class="ficha-fila">
+            <span>Hora</span>
+            <strong>{{ fichaItem.hora || '—' }}</strong>
+          </div>
+          <div class="ficha-fila">
+            <span>Observaciones</span>
+            <strong>{{ fichaItem.observaciones || 'Sin observaciones' }}</strong>
+          </div>
+        </ng-container>
+
+      </div>
+    </div>
+  </div>
+
+</ion-content>

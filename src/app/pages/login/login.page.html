@@ -1,0 +1,61 @@
+<ion-content class="fondo">
+
+  <div class="contenedor-login gold">
+    <ion-card class="main-card">
+      <ion-grid>
+        <ion-row class="ion-align-items-center">
+
+          <!-- IZQUIERDA: Logo -->
+          <ion-col size="12" size-md="5" class="ion-text-center">
+            <ion-img
+              alt="Logo Club"
+              style="width: 250px; height: 320px; object-fit: contain; margin: auto;"
+              src="../../../assets/img/logo-asofutvina.png">
+            </ion-img>
+          </ion-col>
+
+          <!-- DERECHA: Título + Formulario -->
+          <ion-col size="12" size-md="7">
+            <h1 class="ion-text-center">
+              Ingreso al sistema
+            </h1>
+
+            <form [formGroup]="form">
+
+              <ion-input
+                formControlName="password"
+                type="password"
+                fill="outline"
+                label="Contraseña"
+                labelPlacement="stacked"
+                placeholder="Ingresa la contraseña">
+              </ion-input>
+
+              <ion-text color="danger"
+                *ngIf="form.get('password')?.touched && form.get('password')?.invalid">
+                <small>Contraseña obligatoria</small>
+              </ion-text>
+
+              <ion-button
+                class="action-btn green"
+                expand="block"
+                style="margin-top: 1rem;"
+                [disabled]="form.invalid"
+                (click)="ingresar()">
+                Ingresar
+              </ion-button>
+
+            </form>
+
+            <ion-text color="danger" *ngIf="errorMessage">
+              <p>{{ errorMessage }}</p>
+            </ion-text>
+
+          </ion-col>
+
+        </ion-row>
+      </ion-grid>
+    </ion-card>
+  </div>
+
+</ion-content>

@@ -1,0 +1,564 @@
+<ion-content class="fondo">
+
+  <ion-button class="action-btn1 gold btn-volver" (click)="volver()">
+    <ion-icon name="arrow-back-outline"></ion-icon>
+    Volver
+  </ion-button>
+
+  <div class="contenedor">
+    <ion-card class="main-card">
+
+      <h1 class="ion-text-center titulo">Historial de Movimientos </h1>
+
+      <ion-card-content>
+
+        <!-- BUSCADOR -->
+        <ion-grid>
+          <ion-row class="ion-justify-content-center">
+            <ion-col size="12" size-md="6">
+              <ion-searchbar
+                [value]="terminoBusqueda"
+                placeholder="Buscar por correlativo, club, estado o tipo"
+                (ionInput)="buscar($event)"
+                style="--background: rgba(255,255,255,0.07);
+                       --color: white;
+                       --placeholder-color: rgba(255,255,255,0.4);
+                       --border-radius: 12px;">
+              </ion-searchbar>
+            </ion-col>
+          </ion-row>
+        </ion-grid>
+
+        <!-- TOTALES GLOBALES -->
+        <ion-grid class="totales-globales">
+          <ion-row class="ion-justify-content-center">
+
+            <ion-col size="12" size-md="4" class="ion-text-center">
+              <div class="total-card ingreso">
+                <ion-icon name="trending-up-outline"></ion-icon>
+                <p class="total-label">Total Ingresos</p>
+                <p class="total-valor">${{ totalIngresosGlobal | number }}</p>
+              </div>
+            </ion-col>
+
+            <ion-col size="12" size-md="4" class="ion-text-center">
+              <div class="total-card egreso">
+                <ion-icon name="trending-down-outline"></ion-icon>
+                <p class="total-label">Total Egresos</p>
+                <p class="total-valor">${{ totalEgresosGlobal | number }}</p>
+              </div>
+            </ion-col>
+
+            <ion-col size="12" size-md="4" class="ion-text-center">
+              <div class="total-card"
+                [ngClass]="balanceGlobal >= 0 ? 'balance-positivo' : 'balance-negativo'">
+                <ion-icon [name]="balanceGlobal >= 0 ? 'checkmark-circle-outline' : 'alert-circle-outline'"></ion-icon>
+                <p class="total-label">Balance Final</p>
+                <p class="total-valor">${{ balanceGlobal | number }}</p>
+              </div>
+            </ion-col>
+
+          </ion-row>
+        </ion-grid>
+
+        <!-- BANNER ALERTAS -->
+        <div *ngIf="proximosVencer.length > 0 || ingresosAtrasados.length > 0"
+             class="banner-vencer">
+
+          <div class="banner-header" (click)="bannerExpandido = !bannerExpandido">
+            <div class="banner-titulo">
+              <ion-icon name="warning-outline"></ion-icon>
+              <span>Alertas de pago</span>
+              <span class="banner-badge">
+                {{ proximosVencer.length + ingresosAtrasados.length }}
+              </span>
+            </div>
+            <ion-icon
+              [name]="bannerExpandido ? 'chevron-up-outline' : 'chevron-down-outline'"
+              class="banner-toggle">
+            </ion-icon>
+          </div>
+
+          <div class="banner-lista" *ngIf="bannerExpandido">
+
+            <div *ngIf="ingresosAtrasados.length > 0"
+                 class="banner-seccion-titulo rojo">
+              <ion-icon name="alert-circle-outline"></ion-icon>
+              Vencidos ({{ ingresosAtrasados.length }})
+            </div>
+
+            <div *ngFor="let item of ingresosAtrasados" class="banner-item atrasado">
+              <span class="banner-correlativo">{{ item.correlativo }}</span>
+              <span class="banner-sep">·</span>
+              <span class="banner-club">{{ item.club }}</span>
+              <span class="banner-sep">·</span>
+              <span class="banner-monto">${{ item.monto | number }}</span>
+              <span class="banner-sep">·</span>
+              <span class="banner-fecha rojo">venció {{ item.fechaLimite }}</span>
+            </div>
+
+            <div *ngIf="proximosVencer.length > 0"
+                 class="banner-seccion-titulo amarillo">
+              <ion-icon name="time-outline"></ion-icon>
+              Próximos a vencer ({{ proximosVencer.length }})
+            </div>
+
+            <div *ngFor="let item of proximosVencer" class="banner-item">
+              <span class="banner-correlativo">{{ item.correlativo }}</span>
+              <span class="banner-sep">·</span>
+              <span class="banner-club">{{ item.club }}</span>
+              <span class="banner-sep">·</span>
+              <span class="banner-monto">${{ item.monto | number }}</span>
+              <span class="banner-sep">·</span>
+              <span class="banner-fecha">vence {{ item.fechaLimite }}</span>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- FILTROS -->
+        <ion-grid class="filtros">
+          <ion-row>
+
+            <ion-col size="12" size-md="3">
+              <ion-select [(ngModel)]="filtroPeriodo" fill="outline"
+                label="Período" labelPlacement="stacked"
+                (ionChange)="aplicarFiltros()">
+                <ion-select-option value="hoy">Hoy</ion-select-option>
+                <ion-select-option value="semana">Última semana</ion-select-option>
+                <ion-select-option value="mes">Este mes</ion-select-option>
+                <ion-select-option value="anio">Este año</ion-select-option>
+                <ion-select-option value="todos">Todos</ion-select-option>
+              </ion-select>
+            </ion-col>
+
+            <ion-col size="12" size-md="3">
+              <ion-select [(ngModel)]="filtroTipo" fill="outline"
+                label="Tipo" labelPlacement="stacked"
+                (ionChange)="onTipoChange()">
+                <ion-select-option value="todos">Todos</ion-select-option>
+                <ion-select-option value="Ingreso">Ingreso</ion-select-option>
+                <ion-select-option value="Egreso">Egreso</ion-select-option>
+              </ion-select>
+            </ion-col>
+
+            <ion-col size="12" size-md="3">
+              <ion-select [(ngModel)]="filtroEstado" fill="outline"
+                label="Estado" labelPlacement="stacked"
+                (ionChange)="aplicarFiltros()">
+                <ion-select-option value="todos">Todos</ion-select-option>
+                <ion-select-option value="Pagado">Pagado</ion-select-option>
+                <ion-select-option value="Por Pagar">Por Pagar</ion-select-option>
+                <ion-select-option value="Atrasado">Atrasado</ion-select-option>
+              </ion-select>
+            </ion-col>
+
+            <ion-col size="12" size-md="3" *ngIf="filtroTipo !== 'Egreso'">
+              <ion-select [(ngModel)]="filtroClub" fill="outline"
+                label="Club" labelPlacement="stacked"
+                (ionChange)="aplicarFiltros()">
+                <ion-select-option value="todos">Todos</ion-select-option>
+                <ion-select-option *ngFor="let c of clubes" [value]="c.nombre">
+                  {{ c.nombre }}
+                </ion-select-option>
+              </ion-select>
+            </ion-col>
+
+          </ion-row>
+
+          <ion-row>
+            <ion-col size="12" class="ion-text-right">
+              <ion-button fill="clear" color="medium" size="small"
+                (click)="limpiarFiltros()">
+                <ion-icon slot="start" name="refresh-outline"></ion-icon>
+                Limpiar filtros
+              </ion-button>
+            </ion-col>
+          </ion-row>
+        </ion-grid>
+
+        <!-- MENSAJE -->
+        <div *ngIf="mensaje" class="ion-text-center ion-padding-bottom">
+          <ion-text [color]="mensajeColor">
+            <strong>{{ mensaje }}</strong>
+          </ion-text>
+        </div>
+
+        <!-- SIN RESULTADOS -->
+        <div *ngIf="listaFiltrada.length === 0" class="ion-text-center ion-padding">
+          <ion-icon name="document-outline" size="large"></ion-icon>
+          <p>No hay registros para los filtros seleccionados.</p>
+        </div>
+
+        <!-- RESUMEN FILTRADO -->
+        <div *ngIf="mostrarResumen" class="resumen-filtrado">
+          <ion-icon name="filter-outline"></ion-icon>
+          <span class="resumen-label">{{ labelFiltrado }}</span>
+          <span class="resumen-sep">—</span>
+          <span class="resumen-cantidad">{{ cantidadFiltrada }} registro(s)</span>
+          <span class="resumen-sep">—</span>
+          <span class="resumen-total">Total: ${{ totalFiltrado | number }}</span>
+        </div>
+
+        <!-- DESKTOP / TABLET -->
+        <div class="tabla-scroll" *ngIf="listaFiltrada.length > 0">
+          <ion-grid class="tabla-movimientos desktop-only">
+
+            <ion-row class="header-row tabla-ancha">
+              <ion-col size="1"><strong>#</strong></ion-col>
+              <ion-col size="2"><strong>Fecha</strong></ion-col>
+              <ion-col size="1"><strong>Tipo</strong></ion-col>
+              <ion-col size="2"><strong>Club</strong></ion-col>
+              <ion-col size="2"><strong>Subcategoría</strong></ion-col>
+              <ion-col size="1"><strong>Estado</strong></ion-col>
+              <ion-col size="1"><strong>Monto</strong></ion-col>
+              <ion-col size="1"><strong>Ficha</strong></ion-col>
+              <ion-col size="1"><strong>Club</strong></ion-col>
+              <ion-col size="2"><strong>Acción</strong></ion-col>
+            </ion-row>
+
+            <ion-row *ngFor="let item of listaFiltrada" class="data-row tabla-ancha">
+
+              <ion-col size="1">
+                <small>{{ item.correlativo }}</small>
+              </ion-col>
+
+              <ion-col size="2">{{ item.fechaCreacion }}</ion-col>
+
+              <ion-col size="1">
+                <ion-badge [color]="item._tipo === 'Ingreso' ? 'success' : 'danger'">
+                  {{ item._tipo }}
+                </ion-badge>
+              </ion-col>
+
+              <ion-col size="2">
+                <div *ngIf="item._tipo === 'Ingreso'; else sinClub" class="club-resumen">
+                  <img
+                    [src]="getLogoClub(item.club)"
+                    [alt]="item.club"
+                    class="club-logo mini">
+                  <span>{{ item.club }}</span>
+                </div>
+
+                <ng-template #sinClub>
+                  <span class="texto-suave">—</span>
+                </ng-template>
+              </ion-col>
+
+              <ion-col size="2">
+                {{ item.subdivision || '—' }}
+              </ion-col>
+
+              <ion-col size="1">
+                <ion-badge [color]="colorEstado(item.estado)">
+                  {{ item.estado }}
+                </ion-badge>
+              </ion-col>
+
+              <ion-col size="1">
+                ${{ (item.monto || item.total) | number }}
+              </ion-col>
+
+              <ion-col size="1">
+                <ion-button fill="clear" color="primary" size="small"
+                  (click)="verFicha(item)">
+                  <ion-icon name="document-text-outline"></ion-icon>
+                </ion-button>
+              </ion-col>
+
+              <ion-col size="1">
+                <ion-button fill="clear" color="tertiary" size="small"
+                  *ngIf="item._tipo === 'Ingreso'"
+                  (click)="verFichaClub(item)">
+                  <ion-icon name="people-outline"></ion-icon>
+                </ion-button>
+              </ion-col>
+
+              <ion-col size="2">
+                <ion-button
+                  *ngIf="puedePagarse(item)"
+                  fill="solid"
+                  color="success"
+                  size="small"
+                  (click)="pagar(item)">
+                  <ion-icon slot="start" name="checkmark-done-outline"></ion-icon>
+                  Pagar
+                </ion-button>
+              </ion-col>
+
+            </ion-row>
+          </ion-grid>
+        </div>
+
+        <!-- MOBILE -->
+        <div class="mobile-only" *ngIf="listaFiltrada.length > 0">
+          <div *ngFor="let item of listaFiltrada" class="mov-card">
+
+            <div class="mov-card-top">
+              <div class="mov-card-id">
+                <strong>{{ item.correlativo }}</strong>
+                <small>{{ item.fechaCreacion }}</small>
+              </div>
+
+              <div class="mov-card-badges">
+                <ion-badge [color]="item._tipo === 'Ingreso' ? 'success' : 'danger'">
+                  {{ item._tipo }}
+                </ion-badge>
+                <ion-badge [color]="colorEstado(item.estado)">
+                  {{ item.estado }}
+                </ion-badge>
+              </div>
+            </div>
+
+            <div class="mov-card-body">
+              <div class="mov-card-club" *ngIf="item._tipo === 'Ingreso'">
+                <img
+                  [src]="getLogoClub(item.club)"
+                  [alt]="item.club"
+                  class="club-logo">
+                <div>
+                  <div class="mov-label">Club</div>
+                  <div class="mov-value">{{ item.club }}</div>
+                </div>
+              </div>
+
+              <div class="mov-card-simple">
+                <div class="mov-label">Subcategoría</div>
+                <div class="mov-value">{{ item.subdivision || '—' }}</div>
+              </div>
+
+              <div class="mov-card-simple">
+                <div class="mov-label">Monto</div>
+                <div class="mov-value">${{ (item.monto || item.total) | number }}</div>
+              </div>
+            </div>
+
+            <div class="mov-card-actions">
+              <ion-button fill="clear" color="primary" size="small"
+                (click)="verFicha(item)">
+                <ion-icon slot="start" name="document-text-outline"></ion-icon>
+                Ficha
+              </ion-button>
+
+              <ion-button fill="clear" color="tertiary" size="small"
+                *ngIf="item._tipo === 'Ingreso'"
+                (click)="verFichaClub(item)">
+                <ion-icon slot="start" name="people-outline"></ion-icon>
+                Club
+              </ion-button>
+
+              <ion-button
+                *ngIf="puedePagarse(item)"
+                fill="solid"
+                color="success"
+                size="small"
+                (click)="pagar(item)">
+                <ion-icon slot="start" name="checkmark-done-outline"></ion-icon>
+                Pagar
+              </ion-button>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- MODAL FICHA REGISTRO -->
+        <div class="modal-overlay" *ngIf="fichaVisible" (click)="cerrarFicha()">
+          <div class="modal-card" (click)="$event.stopPropagation()">
+
+            <div class="modal-header">
+              <span>Ficha {{ fichaItem?._tipo }} — {{ fichaItem?.correlativo }}</span>
+              <ion-button fill="clear" size="small" (click)="cerrarFicha()">
+                <ion-icon name="close-outline"></ion-icon>
+              </ion-button>
+            </div>
+
+            <div class="modal-body" *ngIf="fichaItem">
+
+              <ng-container *ngIf="fichaItem._tipo === 'Ingreso'">
+                <div class="ficha-fila ficha-fila-club">
+                  <span>Club</span>
+                  <div class="club-resumen">
+                    <img
+                      [src]="getLogoClub(fichaItem.club)"
+                      [alt]="fichaItem.club"
+                      class="club-logo mini">
+                    <strong>{{ fichaItem.club }}</strong>
+                  </div>
+                </div>
+
+                <div class="ficha-fila">
+                  <span>División</span>
+                  <strong>{{ fichaItem.division || '—' }}</strong>
+                </div>
+
+                <div class="ficha-fila">
+                  <span>Subcategoría</span>
+                  <strong>{{ fichaItem.subdivision || '—' }}</strong>
+                </div>
+
+                <div class="ficha-fila">
+                  <span>Concepto</span>
+                  <strong>{{ fichaItem.concepto }}</strong>
+                </div>
+
+                <div class="ficha-fila">
+                  <span>Formato pago</span>
+                  <strong>{{ fichaItem.formatoPago }}</strong>
+                </div>
+
+                <div class="ficha-fila">
+                  <span>Monto</span>
+                  <strong>${{ fichaItem.monto | number }}</strong>
+                </div>
+
+                <div class="ficha-fila">
+                  <span>Estado</span>
+                  <ion-badge [color]="colorEstado(fichaItem.estado)">
+                    {{ fichaItem.estado }}
+                  </ion-badge>
+                </div>
+
+                <div class="ficha-fila">
+                  <span>Responsable</span>
+                  <strong>{{ fichaItem.responsable }}</strong>
+                </div>
+
+                <div class="ficha-fila">
+                  <span>Fecha creación</span>
+                  <strong>{{ fichaItem.fechaCreacion }}</strong>
+                </div>
+
+                <div class="ficha-fila">
+                  <span>Fecha límite</span>
+                  <strong>{{ fichaItem.fechaLimite }}</strong>
+                </div>
+
+                <div class="ficha-fila">
+                  <span>Observaciones</span>
+                  <strong>{{ fichaItem.observaciones || 'Sin observaciones' }}</strong>
+                </div>
+              </ng-container>
+
+              <ng-container *ngIf="fichaItem._tipo === 'Egreso'">
+                <div class="ficha-fila">
+                  <span>División</span>
+                  <strong>{{ fichaItem.division || '—' }}</strong>
+                </div>
+
+                <div class="ficha-fila">
+                  <span>Subcategoría</span>
+                  <strong>{{ fichaItem.subdivision || '—' }}</strong>
+                </div>
+
+                <div class="ficha-fila">
+                  <span>Formato pago</span>
+                  <strong>{{ fichaItem.formatoPago }}</strong>
+                </div>
+
+                <div class="ficha-fila">
+                  <span>Comprobante</span>
+                  <strong>{{ fichaItem.tipoComprobante }}</strong>
+                </div>
+
+                <div class="ficha-fila">
+                  <span>Total</span>
+                  <strong>${{ fichaItem.total | number }}</strong>
+                </div>
+
+                <div class="ficha-fila">
+                  <span>Estado</span>
+                  <ion-badge [color]="colorEstado(fichaItem.estado)">
+                    {{ fichaItem.estado }}
+                  </ion-badge>
+                </div>
+
+                <div class="ficha-fila">
+                  <span>Responsable</span>
+                  <strong>{{ fichaItem.responsable }}</strong>
+                </div>
+
+                <div class="ficha-fila">
+                  <span>Fecha creación</span>
+                  <strong>{{ fichaItem.fechaCreacion }}</strong>
+                </div>
+
+                <div class="ficha-fila">
+                  <span>Observaciones</span>
+                  <strong>{{ fichaItem.observaciones || 'Sin observaciones' }}</strong>
+                </div>
+              </ng-container>
+
+              <div class="ficha-acciones" *ngIf="fichaItem && puedePagarse(fichaItem)">
+                <ion-button color="success" expand="block" (click)="pagar(fichaItem)">
+                  <ion-icon slot="start" name="checkmark-done-outline"></ion-icon>
+                  Marcar como pagado
+                </ion-button>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+        <!-- MODAL FICHA CLUB -->
+        <div class="modal-overlay" *ngIf="fichaClubVisible" (click)="cerrarFichaClub()">
+          <div class="modal-card" (click)="$event.stopPropagation()">
+
+            <div class="modal-header">
+              <span>Club: {{ fichaClubNombre }}</span>
+              <ion-button fill="clear" size="small" (click)="cerrarFichaClub()">
+                <ion-icon name="close-outline"></ion-icon>
+              </ion-button>
+            </div>
+
+            <div class="modal-body" *ngIf="fichaClub">
+              <div class="ficha-fila ficha-fila-club">
+                <span>Club</span>
+                <div class="club-resumen">
+                  <img
+                    [src]="getLogoClub(fichaClubNombre)"
+                    [alt]="fichaClubNombre"
+                    class="club-logo mini">
+                  <strong>{{ fichaClubNombre }}</strong>
+                </div>
+              </div>
+
+              <div class="ficha-fila">
+                <span>Total ingresos</span>
+                <strong class="verde">${{ fichaClub.total | number }}</strong>
+              </div>
+
+              <div class="ficha-fila">
+                <span>Pagados</span>
+                <strong class="verde">${{ fichaClub.pagado | number }}</strong>
+              </div>
+
+              <div class="ficha-fila">
+                <span>Por pagar</span>
+                <strong class="amarillo">${{ fichaClub.porPagar | number }}</strong>
+              </div>
+
+              <div class="ficha-fila">
+                <span>Atrasados</span>
+                <strong class="rojo">${{ fichaClub.atrasado | number }}</strong>
+              </div>
+
+              <div class="ficha-subtitulo">Últimos registros</div>
+
+              <div *ngFor="let r of fichaClub.ultimos" class="ficha-registro">
+                <span>{{ r.fechaCreacion }}</span>
+                <span>{{ r.concepto }}</span>
+                <span>${{ r.monto | number }}</span>
+                <ion-badge [color]="colorEstado(r.estado)" style="font-size:0.7rem">
+                  {{ r.estado }}
+                </ion-badge>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+      </ion-card-content>
+    </ion-card>
+  </div>
+
+</ion-content>

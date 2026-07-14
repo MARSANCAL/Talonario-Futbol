@@ -1,0 +1,361 @@
+// ── Acordeón año — nivel 1 ────────────────────────
+
+ion-accordion-group {
+  border-radius: 16px;
+  overflow: hidden;
+  background: transparent;
+}
+
+ion-accordion {
+  background: transparent !important;
+  margin-bottom: 0.5rem;
+
+  &::part(content) {
+    background: transparent;
+  }
+}
+
+.acord-anio {
+  --background: rgba(15, 15, 15, 0.72) !important;
+  --border-color: rgba(255, 190, 50, 0.25) !important;
+  --color: white !important;
+  --inner-border-width: 0 !important;
+  --padding-start: 1rem;
+  --min-height: 56px;
+
+  border-radius: 16px !important;
+  border: 1px solid rgba(255, 190, 50, 0.25) !important;
+
+  backdrop-filter: blur(12px);
+
+  box-shadow:
+    0 4px 20px rgba(0, 0, 0, 0.3),
+    0 0 12px rgba(255, 190, 50, 0.05);
+
+  // Línea glow superior como main-card
+  position: relative;
+  overflow: hidden;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 15%;
+    width: 70%;
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(255, 190, 50, 0.6),
+      transparent
+    );
+  }
+}
+
+ion-accordion .ion-accordion-toggle-icon {
+  color: rgba(255, 190, 50, 0.7) !important;
+}
+
+.acord-anio-content {
+  padding: 0.75rem 0.75rem 0.75rem 1rem;
+  background: rgba(0, 0, 0, 0.2);
+  border: 1px solid rgba(255, 190, 50, 0.12);
+  border-top: none;
+  border-radius: 0 0 16px 16px;
+}
+
+// ── Acordeón temporada — nivel 2 ──────────────────
+
+.acord-temporada {
+  border-radius: 12px;
+  border: 1px solid rgba(0, 180, 255, 0.2);
+  background: rgba(15, 15, 15, 0.5);
+  backdrop-filter: blur(8px);
+  margin-bottom: 0.5rem;
+  overflow: hidden;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.2);
+
+  position: relative;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 10%;
+    width: 80%;
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(0, 180, 255, 0.4),
+      transparent
+    );
+  }
+}
+
+.acord-temp-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.75rem 1rem;
+  cursor: pointer;
+  transition: background 0.2s ease;
+
+  &:hover {
+    background: rgba(0, 180, 255, 0.06);
+  }
+}
+
+.acord-temp-titulo {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: white;
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+
+.acord-temp-acciones {
+  display: flex;
+  align-items: center;
+  gap: 0.1rem;
+}
+
+.acord-badge {
+  background: rgba(0, 180, 255, 0.12);
+  border: 1px solid rgba(0, 180, 255, 0.3);
+  border-radius: 20px;
+  padding: 2px 10px;
+  font-size: 0.72rem;
+  color: rgb(0, 180, 255);
+  font-weight: 700;
+  letter-spacing: 0.3px;
+}
+
+// ── Partidos — nivel 3 ────────────────────────────
+
+.acord-partidos {
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  background: rgba(0, 0, 0, 0.15);
+  padding: 0.3rem 0;
+}
+
+.partido-vacio {
+  padding: 0.7rem 1rem;
+  color: rgba(255, 255, 255, 0.25);
+  font-size: 0.83rem;
+  font-style: italic;
+}
+
+.partido-fila {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.4rem 1rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  transition: background 0.15s ease;
+
+  &:last-child { border-bottom: none; }
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.03);
+  }
+}
+
+.partido-info {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.partido-equipos {
+  color: white;
+  font-weight: 600;
+  font-size: 0.87rem;
+}
+
+.partido-fecha    { color: rgba(255,255,255,0.45); font-size: 0.8rem; }
+.partido-division { color: rgb(0,180,255); font-size: 0.78rem; font-weight: 500; }
+.partido-sep      { opacity: 0.2; color: white; }
+
+.partido-acciones {
+  display: flex;
+  gap: 0.1rem;
+  flex-shrink: 0;
+}
+
+// ── Tabla (buscador y filtros) ────────────────────
+
+.header-row {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+  padding-bottom: 0.5rem;
+  margin-bottom: 0.4rem;
+
+  ion-col {
+    color: white !important;
+    font-weight: 700;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+}
+
+.data-row {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  padding: 0.4rem 0;
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 0.87rem;
+  align-items: center;
+
+  &:last-child { border-bottom: none; }
+}
+
+// ── Modales ───────────────────────────────────────
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(4px);
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.modal-card {
+  background: rgba(15, 15, 15, 0.97);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 20px;
+  width: 100%;
+  max-width: 480px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
+  overflow: hidden;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 1.2rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  color: white;
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.modal-body {
+  padding: 1rem 1.2rem;
+  max-height: 70vh;
+  overflow-y: auto;
+}
+
+.ficha-fila {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.45rem 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  font-size: 0.88rem;
+
+  span:first-child { color: rgba(255, 255, 255, 0.45); }
+  strong           { color: white; text-align: right; }
+
+  &:last-child { border-bottom: none; }
+}
+
+// ── Título ────────────────────────────────────────
+
+.titulo {
+  color: white;
+  font-size: 1.3rem;
+  font-weight: 700;
+  padding: 0.5rem 0 1rem;
+}
+
+.partido-info {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.partido-clubes {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.club-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.club-logo {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  padding: 2px;
+  border: 1px solid rgba(255,255,255,0.12);
+}
+
+.club-logo.mini {
+  width: 22px;
+  height: 22px;
+}
+
+.club-nombre {
+  color: white;
+  font-weight: 500;
+}
+
+.partido-vs {
+  color: rgba(255,255,255,0.55);
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: 0.78rem;
+}
+
+.partido-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  color: rgba(255,255,255,0.72);
+  font-size: 0.88rem;
+}
+
+.ficha-encuentro-valor {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ficha-fila-encuentro {
+  align-items: flex-start;
+}
+
+.ficha-encuentro {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  text-align: right;
+}
+
+
+
+
+@media (max-width: 768px) {
+  .ficha-encuentro {
+    justify-content: flex-start;
+    text-align: left;
+  }
+}

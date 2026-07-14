@@ -35,3 +35,341 @@
 /* @import "@ionic/angular/css/palettes/dark.always.css"; */
 /* @import "@ionic/angular/css/palettes/dark.class.css"; */
 @import '@ionic/angular/css/palettes/dark.system.css';
+
+.fondo {
+  --background: url('./assets/img/football_stadium_clean.png') no-repeat center center / cover;
+}
+.contenedor {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.contenedor-login {
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.card-form {
+  width: 90%;
+  max-width: 650px;
+
+  padding: 2rem;
+
+  border-radius: 24px;
+  color: rgb(255, 255, 255);
+
+  background: rgba(15, 15, 15, 0.72);
+
+  backdrop-filter: blur(102px);
+  -webkit-backdrop-filter: blur(12px);
+
+  border: 1px solid transparent;
+
+  box-shadow:
+    0 10px 40px rgba(0, 0, 0, 0.45),
+    0 0 20px rgba(255, 80, 50, 0.08);
+
+  position: relative;
+  overflow: hidden;
+}
+
+.card-form::before {
+  content: '';
+
+  position: absolute;
+  top: 0;
+  inset: 0;
+
+  border-radius: 20px;
+  padding: 3px;
+
+  background: linear-gradient(
+    90deg,
+    rgba(255, 190, 50, 0.7),
+    rgba(8, 0, 255, 0.892),   
+    rgba(255, 190, 50, 0.7),
+
+     );
+ /* clave para que sea borde y no fondo */
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+
+  pointer-events: none;
+}
+
+/* =========================
+   CARD PRINCIPAL
+========================= */
+
+.main-card {
+  width: 90%;
+  max-width: 1100px;
+
+  padding: 2rem;
+
+  border-radius: 24px;
+  color: rgb(255, 255, 255);
+
+  background: rgba(15, 15, 15, 0.72);
+
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+
+  border: 1px solid rgba(255, 255, 255, 0.12);
+
+  box-shadow:
+    0 10px 40px rgba(0, 0, 0, 0.45),
+    0 0 20px rgba(255, 80, 50, 0.08);
+
+  position: relative;
+  overflow: hidden;
+}
+
+
+/* Línea glow superior */
+
+.main-card::before {
+  content: '';
+
+  position: absolute;
+  top: 0;
+  left: 15%;
+
+  width: 70%;
+  height: 2px;
+
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 190, 50, 0.7),
+    rgba(8, 0, 255, 0.892),   
+    rgba(255, 190, 50, 0.7),
+    transparent
+  );
+
+  box-shadow: 0 0 15px rgba(255, 120, 80, 0.5);
+}
+
+
+/* =========================
+   BOTONES
+========================= */
+
+.actions {
+  display: flex;
+  gap: 1rem;
+  margin-top: 2rem;
+
+  flex-wrap: wrap;
+}
+
+
+.action-btn {
+  flex: 1;
+  min-width: 220px;
+
+  height: 60px;
+
+  border-radius: 18px;
+
+  font-size: 1.2rem;
+  font-weight: 600;
+
+  color: white;
+
+  backdrop-filter: blur(10px);
+
+  border: 1px solid transparent;
+
+  transition: 0.25s ease;
+
+  overflow: hidden;
+}
+.action-btn1 {
+  flex: 1;
+  min-width: 200px;
+
+  height: 50px;
+
+  border-radius: 180px;
+
+  font-size: 1.2rem;
+  font-weight: 600;
+
+  color: white;
+
+  backdrop-filter: blur(10px);
+
+  border: 1px solid transparent;
+
+  transition: 0.25s ease;
+
+  overflow: hidden;
+}
+
+/* Ionic override */
+
+.action-btn::part(native) {
+  background: transparent;
+  box-shadow: none;
+}
+.action-btn1::part(native) {
+  background: transparent;
+  box-shadow: none;
+}
+
+
+/* Hover */
+
+.action-btn:hover {
+  transform: translateY(-2px);
+
+  box-shadow:
+    0 8px 20px rgba(0,0,0,0.3);
+}
+
+.action-btn1:hover {
+  transform: translateY(-2px);
+
+  box-shadow:
+    0 8px 20px rgba(0,0,0,0.3);
+}
+
+/* Variantes */
+
+.gold {
+  background: rgba(255, 190, 90, 0.08);
+  border-color: rgba(255, 190, 90, 0.35);
+
+  box-shadow:
+    0 0 15px rgba(255, 190, 90, 0.12);
+}
+
+.red {
+  background: rgba(255, 0, 0, 0.274);
+  border-color: rgba(237, 116, 116, 0.35);
+
+  box-shadow:
+    0 0 15px rgba(255, 0, 0, 0.12);
+}
+
+.green {
+  background: rgba(0, 255, 120, 0.10);
+  border-color: rgba(0, 255, 120, 0.35);
+
+  box-shadow:
+    0 0 15px rgba(0, 255, 120, 0.12);
+}
+
+.alert-personalizado {
+
+  // Fondo oscuro con blur como tus cards
+  .alert-wrapper {
+    background: rgba(15, 15, 15, 0.95) !important;
+    backdrop-filter: blur(12px) !important;
+    border-radius: 20px !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    box-shadow:
+      0 10px 40px rgba(0, 0, 0, 0.6),
+      0 0 20px rgba(255, 80, 50, 0.08) !important;
+  }
+
+  // Título
+  .alert-head h2 {
+    color: white !important;
+    font-weight: 700 !important;
+    font-size: 1.1rem !important;
+  }
+
+  // ✅ OPCIONES DEL SELECT — letras blancas
+  .alert-radio-label {
+    color: white !important;
+  }
+  // ✅ Opción seleccionada — verde neon
+  [aria-checked="true"] .alert-radio-label {
+    color: rgb(0, 220, 100) !important;
+    font-weight: 600 !important;
+  }
+
+
+
+  // Mensaje
+  .alert-message {
+    color: rgba(255, 255, 255, 0.75) !important;
+    font-size: 0.95rem !important;
+  }
+
+  // Contenedor de botones
+  .alert-button-group {
+    padding: 8px 12px 12px !important;
+    gap: 8px !important;
+  }
+
+  // Botón Cancelar / Cerrar
+  .alert-button:first-child {
+    background: rgba(255, 255, 255, 0.06) !important;
+    border: 1px solid rgba(255, 255, 255, 0.15) !important;
+    border-radius: 12px !important;
+    color: rgba(255, 255, 255, 0.7) !important;
+    font-weight: 600 !important;
+  }
+
+  // Botón Aceptar / Confirmar
+  .alert-button:last-child {
+    background: rgba(0, 255, 120, 0.12) !important;
+    border: 1px solid rgba(0, 255, 120, 0.35) !important;
+    border-radius: 12px !important;
+    color: rgb(0, 220, 100) !important;
+    font-weight: 600 !important;
+  }
+}
+
+// Variante roja para el alert de eliminar
+.alert-eliminar {
+
+  .alert-wrapper {
+    background: rgba(15, 15, 15, 0.95) !important;
+    backdrop-filter: blur(12px) !important;
+    border-radius: 20px !important;
+    border: 1px solid rgba(255, 60, 60, 0.25) !important;
+    box-shadow:
+      0 10px 40px rgba(0, 0, 0, 0.6),
+      0 0 20px rgba(255, 60, 60, 0.15) !important;
+  }
+
+  .alert-head h2 {
+    color: rgb(255, 100, 100) !important;
+    font-weight: 700 !important;
+  }
+
+  .alert-message {
+    color: rgba(255, 255, 255, 0.75) !important;
+  }
+
+  .alert-button-group {
+    padding: 8px 12px 12px !important;
+    gap: 8px !important;
+  }
+
+  .alert-button:first-child {
+    background: rgba(255, 255, 255, 0.06) !important;
+    border: 1px solid rgba(255, 255, 255, 0.15) !important;
+    border-radius: 12px !important;
+    color: rgba(255, 255, 255, 0.7) !important;
+    font-weight: 600 !important;
+  }
+
+  .alert-button:last-child {
+    background: rgba(255, 60, 60, 0.12) !important;
+    border: 1px solid rgba(255, 60, 60, 0.35) !important;
+    border-radius: 12px !important;
+    color: rgb(255, 100, 100) !important;
+    font-weight: 600 !important;
+  }
+}

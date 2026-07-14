@@ -1,0 +1,217 @@
+<ion-content class="fondo">
+  <ion-button class="action-btn1 gold btn-volver" (click)="volver()">
+    <ion-icon name="arrow-back-outline"></ion-icon>
+    Volver
+  </ion-button>
+
+  <div class="contenedor">
+    <ion-card class="card-form">
+      <div class="form-header">
+        <h1 class="ion-text-center">
+          {{ modoEditar ? 'Editar partido' : 'Registrar partido' }}
+        </h1>
+        <p class="form-subtitle ion-text-center">
+          Completa la información del encuentro y valida que local y visitante sean distintos.
+        </p>
+      </div>
+
+      <ion-card-content>
+        <form [formGroup]="form">
+          <ion-grid>
+
+            <ion-row *ngIf="temporadas.length === 0">
+              <ion-col size="12" class="ion-text-center">
+                <ion-text color="warning">
+                  <small>Debes crear una temporada antes de registrar partidos.</small>
+                </ion-text>
+              </ion-col>
+            </ion-row>
+
+            <ion-row *ngIf="clubes.length === 0">
+              <ion-col size="12" class="ion-text-center">
+                <ion-text color="warning">
+                  <small>Debes crear clubes antes de registrar partidos.</small>
+                </ion-text>
+              </ion-col>
+            </ion-row>
+
+            <!-- TEMPORADA -->
+            <ion-row>
+              <ion-col size="12" size-md="6">
+                <ion-select
+                  formControlName="temporadaId"
+                  fill="outline"
+                  label="Temporada *"
+                  labelPlacement="stacked"
+                  placeholder="Selecciona una temporada"
+                  [interfaceOptions]="selectOpts">
+                  <ion-select-option *ngFor="let temporada of temporadas" [value]="temporada.id">
+                    {{ temporada.nombre }}
+                  </ion-select-option>
+                </ion-select>
+
+                <ion-text color="danger" *ngIf="controlInvalido('temporadaId')">
+                  <small>La temporada es obligatoria.</small>
+                </ion-text>
+              </ion-col>
+            </ion-row>
+
+            <!-- DIVISION Y SUBDIVISION -->
+            <ion-row>
+              <ion-col size="12" size-md="6">
+                <ion-select
+                  formControlName="division"
+                  fill="outline"
+                  label="División *"
+                  labelPlacement="stacked"
+                  placeholder="Selecciona división"
+                  [interfaceOptions]="selectOpts">
+                  <ion-select-option *ngFor="let d of divisiones" [value]="d">
+                    {{ d }}
+                  </ion-select-option>
+                </ion-select>
+
+                <ion-text color="danger" *ngIf="controlInvalido('division')">
+                  <small>La división es obligatoria.</small>
+                </ion-text>
+              </ion-col>
+
+              <ion-col size="12" size-md="6">
+                <ion-select
+                  formControlName="subdivision"
+                  fill="outline"
+                  label="Subdivisión *"
+                  labelPlacement="stacked"
+                  placeholder="Selecciona subdivisión"
+                  [interfaceOptions]="selectOpts">
+                  <ion-select-option *ngFor="let s of subdivisionesFiltradas" [value]="s">
+                    {{ s }}
+                  </ion-select-option>
+                </ion-select>
+
+                <ion-text color="danger" *ngIf="controlInvalido('subdivision')">
+                  <small>La subdivisión es obligatoria.</small>
+                </ion-text>
+              </ion-col>
+            </ion-row>
+
+            <!-- EQUIPOS -->
+            <ion-row>
+              <ion-col size="12" size-md="6">
+                <ion-select
+                  formControlName="equipoLocal"
+                  fill="outline"
+                  label="Equipo local *"
+                  labelPlacement="stacked"
+                  placeholder="Selecciona club local"
+                  [interfaceOptions]="selectOpts">
+                  <ion-select-option *ngFor="let club of clubes" [value]="club.nombre">
+                    {{ club.nombre }}
+                  </ion-select-option>
+                </ion-select>
+
+                <ion-text color="danger" *ngIf="controlInvalido('equipoLocal')">
+                  <small>El equipo local es obligatorio.</small>
+                </ion-text>
+              </ion-col>
+
+              <ion-col size="12" size-md="6">
+                <ion-select
+                  formControlName="equipoVisitante"
+                  fill="outline"
+                  label="Equipo visitante *"
+                  labelPlacement="stacked"
+                  placeholder="Selecciona club visitante"
+                  [interfaceOptions]="selectOpts">
+                  <ion-select-option *ngFor="let club of clubes" [value]="club.nombre">
+                    {{ club.nombre }}
+                  </ion-select-option>
+                </ion-select>
+
+                <ion-text color="danger" *ngIf="controlInvalido('equipoVisitante')">
+                  <small>El equipo visitante es obligatorio.</small>
+                </ion-text>
+              </ion-col>
+            </ion-row>
+
+            <ion-row *ngIf="form.hasError('equiposIguales') && (form.get('equipoLocal')?.touched || form.get('equipoVisitante')?.touched)">
+              <ion-col size="12">
+                <ion-text color="danger">
+                  <small>El equipo local y el visitante no pueden ser el mismo club.</small>
+                </ion-text>
+              </ion-col>
+            </ion-row>
+
+            <!-- FECHA Y HORA -->
+            <ion-row>
+              <ion-col size="12" size-md="6">
+                <ion-input
+                  type="date"
+                  formControlName="fecha"
+                  fill="outline"
+                  label="Fecha *"
+                  labelPlacement="stacked">
+                </ion-input>
+
+                <ion-text color="danger" *ngIf="controlInvalido('fecha')">
+                  <small>La fecha es obligatoria.</small>
+                </ion-text>
+              </ion-col>
+
+              <ion-col size="12" size-md="6">
+                <ion-input
+                  type="time"
+                  formControlName="hora"
+                  fill="outline"
+                  label="Hora *"
+                  labelPlacement="stacked">
+                </ion-input>
+
+                <ion-text color="danger" *ngIf="controlInvalido('hora')">
+                  <small>La hora es obligatoria.</small>
+                </ion-text>
+              </ion-col>
+            </ion-row>
+            
+            <ion-row *ngIf="form.hasError('fechaFueraTemporada') && (form.get('fecha')?.touched || form.get('temporadaId')?.touched)">
+              <ion-col size="12">
+                <ion-text color="danger">
+                  <small>La fecha del partido debe estar dentro del rango de la temporada seleccionada.</small>
+                </ion-text>
+              </ion-col>
+            </ion-row>
+
+            <!-- OBSERVACIONES -->
+            <ion-row>
+              <ion-col size="12">
+                <ion-textarea
+                  formControlName="observaciones"
+                  fill="outline"
+                  label="Observaciones"
+                  labelPlacement="stacked"
+                  placeholder="Comentarios adicionales del partido"
+                  [rows]="3">
+                </ion-textarea>
+              </ion-col>
+            </ion-row>
+
+            <!-- BOTON -->
+            <ion-row class="ion-justify-content-center">
+              <ion-col size="12" size-md="8">
+                <ion-button
+                  class="action-btn red"
+                  expand="block"
+                  [disabled]="form.invalid || guardando || temporadas.length === 0 || clubes.length === 0"
+                  (click)="guardar()">
+                  <ion-icon slot="start" name="save-outline"></ion-icon>
+                  {{ guardando ? 'Guardando...' : (modoEditar ? 'Actualizar partido' : 'Crear partido') }}
+                </ion-button>
+              </ion-col>
+            </ion-row>
+
+          </ion-grid>
+        </form>
+      </ion-card-content>
+    </ion-card>
+  </div>
+</ion-content>

@@ -1,0 +1,235 @@
+<ion-content class="fondo">
+
+  <ion-button class="action-btn1 gold btn-volver" (click)="volver()">
+    <ion-icon name="arrow-back-outline"></ion-icon>
+    Volver
+  </ion-button>
+
+  <div class="contenedor">
+    <ion-card class="card-form">
+
+      <h1 class="ion-text-center">
+        Formulario de Ingresos
+      </h1>
+
+      <ion-card-content>
+        <form [formGroup]="form">
+          <ion-grid>
+
+            <!-- FILA 1: Club + Concepto -->
+            <ion-row>
+              <ion-col size="12" size-md="6">
+                <ion-select
+                  formControlName="club"
+                  fill="outline"
+                  label="Club *"
+                  labelPlacement="stacked"
+                  placeholder="Selecciona un club"
+                  [interfaceOptions]="selectOpts">
+
+                  <ion-select-option *ngFor="let c of clubes" [value]="c.nombre">
+                    {{ c.nombre }}
+                  </ion-select-option>
+                </ion-select>
+
+                <ion-text color="danger"
+                  *ngIf="form.get('club')?.touched && form.get('club')?.invalid">
+                  <small>Club obligatorio</small>
+                </ion-text>
+              </ion-col>
+
+              <ion-col size="12" size-md="6">
+                <ion-select
+                  formControlName="concepto"
+                  fill="outline"
+                  label="Concepto *"
+                  labelPlacement="stacked"
+                  placeholder="Selecciona concepto"
+                  [interfaceOptions]="selectOpts">
+                  <ion-select-option *ngFor="let c of conceptos" [value]="c">
+                    {{ c }}
+                  </ion-select-option>
+                </ion-select>
+
+                <ion-text color="danger"
+                  *ngIf="form.get('concepto')?.touched && form.get('concepto')?.invalid">
+                  <small>Concepto obligatorio</small>
+                </ion-text>
+              </ion-col>
+            </ion-row>
+
+            <!-- FILA 2: División + Subdivisión -->
+            <ion-row>
+              <ion-col size="12" size-md="6">
+                <ion-select
+                  formControlName="division"
+                  fill="outline"
+                  label="División *"
+                  labelPlacement="stacked"
+                  placeholder="Selecciona división"
+                  [interfaceOptions]="selectOpts">
+                  <ion-select-option *ngFor="let d of divisiones" [value]="d">
+                    {{ d }}
+                  </ion-select-option>
+                </ion-select>
+
+                <ion-text color="danger"
+                  *ngIf="form.get('division')?.touched && form.get('division')?.invalid">
+                  <small>División obligatoria</small>
+                </ion-text>
+              </ion-col>
+
+              <ion-col size="12" size-md="6">
+                <ion-select
+                  formControlName="subdivision"
+                  fill="outline"
+                  label="Subdivisión *"
+                  labelPlacement="stacked"
+                  placeholder="Selecciona subdivisión"
+                  [interfaceOptions]="selectOpts">
+                  <ion-select-option *ngFor="let s of subdivisionesFiltradas" [value]="s">
+                    {{ s }}
+                  </ion-select-option>
+                </ion-select>
+
+                <ion-text color="danger"
+                  *ngIf="form.get('subdivision')?.touched && form.get('subdivision')?.invalid">
+                  <small>Subdivisión obligatoria</small>
+                </ion-text>
+              </ion-col>
+            </ion-row>
+
+            <!-- FILA 3: Formato + Estado -->
+            <ion-row>
+              <ion-col size="12" size-md="6">
+                <ion-select
+                  formControlName="formatoPago"
+                  fill="outline"
+                  label="Formato de pago *"
+                  labelPlacement="stacked"
+                  placeholder="Selecciona formato"
+                  [interfaceOptions]="selectOpts">
+                  <ion-select-option *ngFor="let f of formatosPago" [value]="f">
+                    {{ f }}
+                  </ion-select-option>
+                </ion-select>
+
+                <ion-text color="danger"
+                  *ngIf="form.get('formatoPago')?.touched && form.get('formatoPago')?.invalid">
+                  <small>Formato obligatorio</small>
+                </ion-text>
+              </ion-col>
+
+              <ion-col size="12" size-md="6">
+                <ion-select
+                  formControlName="estado"
+                  fill="outline"
+                  label="Estado *"
+                  labelPlacement="stacked"
+                  placeholder="Selecciona estado"
+                  [interfaceOptions]="selectOpts">
+                  <ion-select-option *ngFor="let e of estados" [value]="e">
+                    {{ e }}
+                  </ion-select-option>
+                </ion-select>
+
+                <ion-text color="danger"
+                  *ngIf="form.get('estado')?.touched && form.get('estado')?.invalid">
+                  <small>Estado obligatorio</small>
+                </ion-text>
+              </ion-col>
+            </ion-row>
+
+            <!-- FILA 4: Monto + Responsable -->
+            <ion-row>
+              <ion-col size="12" size-md="6">
+                <ion-input
+                  type="number"
+                  formControlName="monto"
+                  fill="outline"
+                  label="Monto ($) *"
+                  labelPlacement="stacked"
+                  placeholder="0">
+                </ion-input>
+
+                <ion-text color="danger"
+                  *ngIf="form.get('monto')?.touched && form.get('monto')?.invalid">
+                  <small>Monto inválido</small>
+                </ion-text>
+              </ion-col>
+
+              <ion-col size="12" size-md="6">
+                <ion-input
+                  formControlName="responsable"
+                  fill="outline"
+                  label="Responsable *"
+                  labelPlacement="stacked"
+                  placeholder="Nombre del responsable">
+                </ion-input>
+
+                <ion-text color="danger"
+                  *ngIf="form.get('responsable')?.touched && form.get('responsable')?.invalid">
+                  <small>Responsable obligatorio</small>
+                </ion-text>
+              </ion-col>
+            </ion-row>
+
+            <!-- FILA 5: Fechas -->
+            <ion-row>
+              <ion-col size="12" size-md="6">
+                <ion-input
+                  formControlName="fechaCreacion"
+                  fill="outline"
+                  label="Fecha de creación"
+                  labelPlacement="stacked"
+                  [readonly]="true">
+                </ion-input>
+              </ion-col>
+
+              <ion-col size="12" size-md="6">
+                <ion-input
+                  formControlName="fechaLimite"
+                  fill="outline"
+                  label="Fecha límite de pago"
+                  labelPlacement="stacked"
+                  [readonly]="true">
+                </ion-input>
+              </ion-col>
+            </ion-row>
+
+            <!-- FILA 6: Observaciones -->
+            <ion-row>
+              <ion-col size="12">
+                <ion-textarea
+                  formControlName="observaciones"
+                  fill="outline"
+                  label="Observaciones"
+                  labelPlacement="stacked"
+                  placeholder="Opcional..."
+                  [rows]="3">
+                </ion-textarea>
+              </ion-col>
+            </ion-row>
+
+            <!-- BOTÓN -->
+            <ion-row class="ion-justify-content-center">
+              <ion-col size="8" size-md="8">
+                <ion-button
+                  class="action-btn green"
+                  expand="block"
+                  [disabled]="form.invalid || guardando"
+                  (click)="guardar()">
+                  <ion-icon slot="start" name="enter-outline"></ion-icon>
+                  {{ guardando ? 'Guardando...' : (modoEditar ? 'Guardar cambios' : 'Ingresar Pago') }}
+                </ion-button>
+              </ion-col>
+            </ion-row>
+
+          </ion-grid>
+        </form>
+      </ion-card-content>
+
+    </ion-card>
+  </div>
+
+</ion-content>
