@@ -131,6 +131,7 @@ export class PartidosPage implements OnInit {
   subdivisionesFiltradas: string[] = [];
 
   selectOpts = {
+    cssClass: 'alert-personalizado',
     header: 'Seleccionar opción'
   };
 

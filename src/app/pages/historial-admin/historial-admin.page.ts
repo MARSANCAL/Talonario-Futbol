@@ -22,9 +22,9 @@ import {
 import { Club } from '../../models/club.model';
 
 @Component({
-  selector: 'app-historial',
-  templateUrl: './historial-partidos.page.html',
-  styleUrls: ['./historial-partidos.page.scss'],
+  selector: 'app-historial-admin',
+  templateUrl: './historial-admin.page.html',
+  styleUrls: ['./historial-admin.page.scss'],
   standalone: true,
   imports: [
     CommonModule, FormsModule,
@@ -33,8 +33,8 @@ import { Club } from '../../models/club.model';
     IonSearchbar, IonSelect, IonSelectOption, IonText
   ]
 })
-export class HistorialPartidosPage implements OnInit {
-  terminoBusqueda = '';
+export class HistorialAdminPage implements OnInit {
+terminoBusqueda = '';
 
   fichaVisible = false;
   fichaItem: any = null;
@@ -111,14 +111,13 @@ export class HistorialPartidosPage implements OnInit {
     this.aplicarFiltros();
   }
 
-  parsearFecha(fecha: string): Date {
-    const partes = fecha.split('/');
-    return new Date(
-      Number(partes[2]),
-      Number(partes[1]) - 1,
-      Number(partes[0])
-    );
+  parsearFecha(fecha: any): Date {
+      return (this.dataService as any).parsearFecha(fecha);
+
   }
+  formatearFecha(fecha: any): string {
+  return this.dataService.formatearFecha(fecha);
+}
 
   buscar(evento: any) {
     this.terminoBusqueda = evento.target.value?.toLowerCase().trim() ?? '';
@@ -410,7 +409,7 @@ export class HistorialPartidosPage implements OnInit {
   }
 
   volver() {
-    this.router.navigate(['/home']);
+    this.router.navigate(['/configuraciones']);
   }
 
   mostrarMensajeNavegacion() {

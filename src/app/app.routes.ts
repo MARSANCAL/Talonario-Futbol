@@ -18,7 +18,7 @@ export const routes: Routes = [
   {
     path: 'ingresos',
     loadComponent: () => import('./pages/ingresos/ingresos.page').then( m => m.IngresosPage),
-},
+  },
   {
     path: 'historial',
     loadComponent: () => import('./pages/historial/historial.page').then( m => m.HistorialPage),
@@ -26,7 +26,7 @@ export const routes: Routes = [
   {
     path: 'egresos',
     loadComponent: () => import('./pages/egresos/egresos.page').then( m => m.EgresosPage),
-},
+  },
   {
     path: 'temporadas',
     loadComponent: () => import('./pages/temporadas/temporadas.page').then( m => m.TemporadasPage)
@@ -40,8 +40,8 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/configuraciones/configuraciones.page').then( m => m.ConfiguracionesPage)
   },
   {
-    path: 'historial-partidos',
-    loadComponent: () => import('./pages/historial-partidos/historial-partidos.page').then( m => m.HistorialPartidosPage)
+    path: 'historial-admin',
+    loadComponent: () => import('./pages/historial-admin/historial-admin.page').then( m => m.HistorialAdminPage)
   },
 
 ];

@@ -385,22 +385,15 @@
                 <div class="ficha-fila"><span>Observaciones</span><strong>{{ fichaItem.observaciones || 'Sin observaciones' }}</strong></div>
               </ng-container>
 
-              <div class="ficha-acciones">
-                <ion-button fill="outline" color="warning" (click)="editar(fichaItem)">
-                  <ion-icon slot="start" name="create-outline"></ion-icon>
-                  Editar
-                </ion-button>
-
-                <ion-button fill="outline" color="danger" (click)="eliminar(fichaItem)">
-                  <ion-icon slot="start" name="trash-outline"></ion-icon>
-                  Eliminar
-                </ion-button>
-
-                <ion-button *ngIf="fichaItem && puedePagarse(fichaItem)" color="success" (click)="pagar(fichaItem)">
+              <ion-row class="ion-justify-content-center">
+                <ion-button
+                  *ngIf="fichaItem && puedePagarse(fichaItem)"
+                  color="success"
+                  (click)="pagar(fichaItem)">
                   <ion-icon slot="start" name="checkmark-done-outline"></ion-icon>
                   Marcar como pagado
                 </ion-button>
-              </div>
+              </ion-row>
 
             </div>
           </div>

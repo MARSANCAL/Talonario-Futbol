@@ -9,10 +9,7 @@ import { Ingreso } from '../models/ingreso.model';
 import { Egreso } from '../models/egreso.model';
 import { Temporada } from '../models/temporada.model';
 import { Partido } from '../models/partido.model';
-
-const firebaseConfig = {
-
-};
+import { environment } from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root',
@@ -22,7 +19,7 @@ export class FirebaseService extends StorageService {
 
   constructor() {
     super();
-    const app = initializeApp(firebaseConfig);
+    const app = initializeApp(environment.firebase);
     this.db = getFirestore(app);
   }
 

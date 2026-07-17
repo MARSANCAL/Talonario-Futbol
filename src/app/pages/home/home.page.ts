@@ -21,7 +21,12 @@ export class HomePage {
   constructor(private router: Router) {}
 
   ir(ruta: string) {
-    this.router.navigate([ruta]);
+    this.router.navigate([ruta], {
+      queryParams: {
+        origen: 'cajera',
+        accion: 'crear'
+      }
+    });
   }
 
   iniciarSesion() {

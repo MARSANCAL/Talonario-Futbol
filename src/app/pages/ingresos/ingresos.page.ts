@@ -46,6 +46,8 @@ export class IngresosPage implements OnInit {
 
   esperandoConfirmacion = false;
 
+  origen: 'cajera' | 'admin' = 'cajera';
+
   constructor(
     private fb: FormBuilder,
     private router: Router,
@@ -57,6 +59,7 @@ export class IngresosPage implements OnInit {
   }
 
   ngOnInit() {
+    
     this.clubes = this.dataService.clubes;
     this.divisiones = this.dataService.divisiones;
     this.conceptos = this.dataService.conceptosIngreso;
@@ -84,40 +87,42 @@ export class IngresosPage implements OnInit {
   }
 
   async ionViewWillEnter() {
-    const id = this.route.snapshot.queryParamMap.get('id');
-    const modo = this.route.snapshot.queryParamMap.get('modo');
+  const id = this.route.snapshot.queryParamMap.get('id');
+  const modo = this.route.snapshot.queryParamMap.get('modo');
+  const origen = this.route.snapshot.queryParamMap.get('origen');
 
-    if (id && modo === 'editar') {
-      this.modoEditar = true;
-      this.idEditando = id;
+  this.origen = origen === 'admin' ? 'admin' : 'cajera';
 
-      const ingresos = await this.dataService.getIngresos();
-      const registro = ingresos.find(i => i.id === id);
+  if (id && modo === 'editar') {
+    this.modoEditar = true;
+    this.idEditando = id;
 
-      if (registro) {
-        this.valoresOriginales = { ...registro };
-        this.subdivisionesFiltradas =
-          this.dataService.getSubdivisionesPorDivision(registro.division);
+    const ingresos = await this.dataService.getIngresos();
+    const registro = ingresos.find(i => i.id === id);
 
-        this.form.patchValue({
-          club: registro.club,
-          division: registro.division,
-          subdivision: registro.subdivision,
-          concepto: registro.concepto,
-          formatoPago: registro.formatoPago,
-          estado: registro.estado,
-          monto: registro.monto,
-          responsable: registro.responsable,
-          fechaCreacion: registro.fechaCreacion,
-          fechaLimite: registro.fechaLimite,
-          observaciones: registro.observaciones ?? ''
-        }, { emitEvent: false });
-      }
-    } else {
-      this.resetFormularioNuevo();
+    if (registro) {
+      this.valoresOriginales = { ...registro };
+      this.subdivisionesFiltradas =
+        this.dataService.getSubdivisionesPorDivision(registro.division);
+
+      this.form.patchValue({
+        club: registro.club,
+        division: registro.division,
+        subdivision: registro.subdivision,
+        concepto: registro.concepto,
+        formatoPago: registro.formatoPago,
+        estado: registro.estado,
+        monto: registro.monto,
+        responsable: registro.responsable,
+        fechaCreacion: registro.fechaCreacion,
+        fechaLimite: registro.fechaLimite,
+        observaciones: registro.observaciones ?? ''
+      }, { emitEvent: false });
     }
+  } else {
+    this.resetFormularioNuevo();
   }
-
+}
   resetFormularioNuevo() {
     this.modoEditar = false;
     this.idEditando = '';
@@ -267,8 +272,11 @@ export class IngresosPage implements OnInit {
       }
 
       this.resetFormularioNuevo();
-      this.router.navigate(['/historial']);
-
+      if (this.origen === 'admin') {
+        this.router.navigate(['/historial-admin']);
+      } else {
+        this.router.navigate(['/historial']);
+      }
     } catch (e) {
       console.error('Error al guardar:', e);
     } finally {
@@ -282,6 +290,10 @@ export class IngresosPage implements OnInit {
   }
 
   volver() {
+  if (this.origen === 'admin') {
+    this.router.navigate(['/configuraciones']);
+  } else {
     this.router.navigate(['/home']);
   }
+}
 }

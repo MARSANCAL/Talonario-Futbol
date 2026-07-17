@@ -204,10 +204,11 @@ onDivisionChange() {
       };
     })
     .filter(grupo => grupo.temporadas.length > 0);
-}
-getLogoClub(nombre: string): string {
-  return this.dataService.getLogoClub(nombre);
-}
+  }
+  
+  getLogoClub(nombre: string): string {
+    return this.dataService.getLogoClub(nombre);
+  }
 
   limpiarFiltros() {
     this.terminoBusqueda   = '';
@@ -268,25 +269,30 @@ getLogoClub(nombre: string): string {
   }
 
   async editar(item: any) {
-    const alert = await this.alertCtrl.create({
-      header:   'Editar registro',
-      message:  `¿Deseas editar esta ${item._tipo.toLowerCase()}?`,
-      cssClass: 'alert-personalizado',
-      buttons: [
-        { text: 'Cancelar', role: 'cancel' },
-        {
-          text: 'Editar',
-          handler: () => {
-            const ruta = item._tipo === 'Temporada' ? '/temporadas' : '/partidos';
-            this.router.navigate([ruta], {
-              queryParams: { id: item.id, modo: 'editar' }
-            });
-          }
+  const alert = await this.alertCtrl.create({
+    header: 'Editar registro',
+    message: `¿Deseas editar esta ${item._tipo.toLowerCase()}?`,
+    cssClass: 'alert-personalizado',
+    buttons: [
+      { text: 'Cancelar', role: 'cancel' },
+      {
+        text: 'Editar',
+        handler: () => {
+          const ruta = item._tipo === 'Temporada' ? '/temporadas' : '/partidos';
+          this.router.navigate([ruta], {
+            queryParams: {
+              id: item.id,
+              modo: 'editar',
+              origen: 'admin'
+            }
+          });
         }
-      ]
-    });
-    await alert.present();
-  }
+      }
+    ]
+  });
+
+  await alert.present();
+}
 
   async eliminar(item: any) {
     const alert = await this.alertCtrl.create({
@@ -332,12 +338,17 @@ getLogoClub(nombre: string): string {
   }
 
   cerrarSesion() {
-    this.router.navigate(['/home']);
+  localStorage.removeItem('sesion_activa');
+  this.router.navigate(['/home']);
   }
 
   ir(ruta: string) {
-    this.router.navigate([ruta]);
-  }
+  this.router.navigate([ruta], {
+    queryParams: {
+      origen: 'admin'
+    }
+  });
+}
 
   mostrarMensajeNavegacion() {
     const msg   = localStorage.getItem('historial_mensaje');
