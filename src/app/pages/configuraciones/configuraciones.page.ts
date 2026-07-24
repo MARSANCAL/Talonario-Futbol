@@ -11,6 +11,7 @@ import {
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import { DataService } from '../../services/data';
+import { Club } from '../../models/club.model';
 import {
   arrowBackOutline, createOutline, trashOutline,
   documentOutline, refreshOutline, documentTextOutline,
@@ -34,16 +35,19 @@ import {
 export class ConfiguracionesPage implements OnInit {
 
   terminoBusqueda = '';
-  filtroDivision  = 'todos';
+  filtroDivision = 'todos';
   filtroSubdivision = 'todos';
 
-  divisiones:    string[] = [];
+  divisiones: string[] = [];
   subdivisiones: string[] = [];
 
-  fichaVisible = false;
-  fichaItem:   any = null;
+  clubes: Club[] = [];
+  logosClubes: Record<string, string> = {};
 
-  mensaje      = '';
+  fichaVisible = false;
+  fichaItem: any = null;
+
+  mensaje = '';
   mensajeColor = 'success';
 
   // Estructura original sin filtrar
@@ -74,41 +78,71 @@ export class ConfiguracionesPage implements OnInit {
     });
   }
 
-  ngOnInit() {
-  this.divisiones = this.dataService.divisiones ?? [];
-  this.actualizarSubdivisiones();
-}
+  async ngOnInit() {
+    await this.cargarClubes();
+  }
 
   async ionViewWillEnter() {
+    await this.cargarClubes();
     await this.cargarDatos();
     this.mostrarMensajeNavegacion();
   }
+
+  async cargarClubes() {
+    this.clubes = await this.dataService.getClubes();
+    this.logosClubes = {};
+
+    for (const club of this.clubes) {
+      this.logosClubes[club.nombre] = club.logo || 'assets/img/clubs/default.png';
+    }
+  }
+
   actualizarSubdivisiones() {
-  if (this.filtroDivision === 'todos') {
-    this.subdivisiones = [];
-    this.filtroSubdivision = 'todos';
-    return;
+    if (this.filtroDivision === 'todos') {
+      this.subdivisiones = [];
+      this.filtroSubdivision = 'todos';
+      return;
+    }
+
+    const subdivisionesSet = new Set<string>();
+
+    for (const grupo of this.datosOriginales) {
+      for (const temp of grupo.temporadas) {
+        for (const partido of temp.partidos) {
+          if (String(partido.division) === String(this.filtroDivision) && partido.subdivision) {
+            subdivisionesSet.add(String(partido.subdivision));
+          }
+        }
+      }
+    }
+
+    this.subdivisiones = Array.from(subdivisionesSet).sort((a, b) => a.localeCompare(b));
+
+    if (
+      this.filtroSubdivision !== 'todos' &&
+      !this.subdivisiones.includes(this.filtroSubdivision)
+    ) {
+      this.filtroSubdivision = 'todos';
+    }
   }
 
-  this.subdivisiones = this.dataService.getSubdivisionesPorDivision(this.filtroDivision) ?? [];
-
-  if (
-    this.filtroSubdivision !== 'todos' &&
-    !this.subdivisiones.includes(this.filtroSubdivision)
-  ) {
-    this.filtroSubdivision = 'todos';
+  onDivisionChange() {
+    this.actualizarSubdivisiones();
+    this.aplicarFiltros();
   }
-}
-onDivisionChange() {
-  this.actualizarSubdivisiones();
-  this.aplicarFiltros();
-}
 
   async cargarDatos() {
     const temporadas = await this.dataService.getTemporadas();
-    const partidos   = await this.dataService.getPartidos();
+    const partidos = await this.dataService.getPartidos();
 
-    const temporadasMap = new Map(temporadas.map(t => [String(t.id), t]));
+    const divisionesSet = new Set<string>();
+    for (const p of partidos) {
+      if (p.division) {
+        divisionesSet.add(String(p.division));
+      }
+    }
+    this.divisiones = Array.from(divisionesSet).sort((a, b) => a.localeCompare(b));
+    this.actualizarSubdivisiones();
 
     const partidosPorTemporada = new Map<string, any[]>();
     for (const p of partidos) {
@@ -129,12 +163,15 @@ onDivisionChange() {
       .map(([anio, temps]) => ({
         anio,
         temporadas: temps.map(t => ({
-          id:        String(t.id),
-          nombre:    t.nombre,
-          datos:     t,
+          id: String(t.id),
+          nombre: t.nombre,
+          datos: t,
           expandido: false,
-          partidos:  (partidosPorTemporada.get(String(t.id)) ?? [])
-                       .sort((a: any, b: any) => a.fecha.localeCompare(b.fecha))
+          partidos: (partidosPorTemporada.get(String(t.id)) ?? [])
+            .sort((a: any, b: any) =>
+              this.dataService.parsearFecha(a.fecha).getTime() -
+              this.dataService.parsearFecha(b.fecha).getTime()
+            )
         }))
       }));
 
@@ -142,78 +179,79 @@ onDivisionChange() {
   }
 
   aplicarFiltros() {
-  const termino = this.terminoBusqueda.toLowerCase().trim();
-  const hayBusqueda = termino.length > 0;
-  const hayFiltro =
-    this.filtroDivision !== 'todos' ||
-    this.filtroSubdivision !== 'todos';
+    const termino = this.terminoBusqueda.toLowerCase().trim();
+    const hayBusqueda = termino.length > 0;
+    const hayFiltro =
+      this.filtroDivision !== 'todos' ||
+      this.filtroSubdivision !== 'todos';
 
-  this.datosAgrupados = this.datosOriginales
-    .map(grupo => {
-      const temporadasFiltradas = grupo.temporadas
-        .map(temp => {
-          const nombreTemporada = String(temp.nombre ?? '').toLowerCase();
-          const correlativoTemporada = String(temp.datos?.correlativo ?? '').toLowerCase();
+    this.datosAgrupados = this.datosOriginales
+      .map(grupo => {
+        const temporadasFiltradas = grupo.temporadas
+          .map(temp => {
+            const nombreTemporada = String(temp.nombre ?? '').toLowerCase();
+            const correlativoTemporada = String(temp.datos?.correlativo ?? '').toLowerCase();
 
-          let partidosFiltrados = temp.partidos.filter(p => {
-            if (this.filtroDivision !== 'todos' && p.division !== this.filtroDivision) {
-              return false;
+            let partidosFiltrados = temp.partidos.filter(p => {
+              if (this.filtroDivision !== 'todos' && p.division !== this.filtroDivision) {
+                return false;
+              }
+
+              if (this.filtroSubdivision !== 'todos' && p.subdivision !== this.filtroSubdivision) {
+                return false;
+              }
+
+              if (hayBusqueda) {
+                return (
+                  String(p.equipoLocal ?? '').toLowerCase().includes(termino) ||
+                  String(p.equipoVisitante ?? '').toLowerCase().includes(termino) ||
+                  String(p.correlativo ?? '').toLowerCase().includes(termino) ||
+                  String(p.division ?? '').toLowerCase().includes(termino) ||
+                  String(p.subdivision ?? '').toLowerCase().includes(termino) ||
+                  String(p.fecha ?? '').toLowerCase().includes(termino)
+                );
+              }
+
+              return true;
+            });
+
+            const coincideTemporada = hayBusqueda && (
+              nombreTemporada.includes(termino) ||
+              correlativoTemporada.includes(termino)
+            );
+
+            if (coincideTemporada && !hayFiltro) {
+              partidosFiltrados = [...temp.partidos];
             }
 
-            if (this.filtroSubdivision !== 'todos' && p.subdivision !== this.filtroSubdivision) {
-              return false;
-            }
+            const mostrarTemporada = coincideTemporada || partidosFiltrados.length > 0;
 
-            if (hayBusqueda) {
-              return (
-                String(p.equipoLocal ?? '').toLowerCase().includes(termino) ||
-                String(p.equipoVisitante ?? '').toLowerCase().includes(termino) ||
-                String(p.correlativo ?? '').toLowerCase().includes(termino) ||
-                String(p.division ?? '').toLowerCase().includes(termino) ||
-                String(p.subdivision ?? '').toLowerCase().includes(termino) ||
-                String(p.fecha ?? '').toLowerCase().includes(termino)
-              );
-            }
+            return {
+              ...temp,
+              expandido: hayBusqueda || hayFiltro,
+              partidos: partidosFiltrados,
+              mostrarTemporada
+            };
+          })
+          .filter(temp => temp.mostrarTemporada);
 
-            return true;
-          });
-
-          const coincideTemporada = hayBusqueda && (
-            nombreTemporada.includes(termino) ||
-            correlativoTemporada.includes(termino)
-          );
-
-          if (coincideTemporada && !hayFiltro) {
-            partidosFiltrados = [...temp.partidos];
-          }
-
-          const mostrarTemporada = coincideTemporada || partidosFiltrados.length > 0;
-
-          return {
-            ...temp,
-            expandido: hayBusqueda || hayFiltro,
-            partidos: partidosFiltrados,
-            mostrarTemporada
-          };
-        })
-        .filter(temp => temp.mostrarTemporada);
-
-      return {
-        ...grupo,
-        temporadas: temporadasFiltradas
-      };
-    })
-    .filter(grupo => grupo.temporadas.length > 0);
+        return {
+          ...grupo,
+          temporadas: temporadasFiltradas
+        };
+      })
+      .filter(grupo => grupo.temporadas.length > 0);
   }
-  
+
   getLogoClub(nombre: string): string {
-    return this.dataService.getLogoClub(nombre);
+    return this.logosClubes[nombre] || 'assets/img/clubs/default.png';
   }
 
   limpiarFiltros() {
-    this.terminoBusqueda   = '';
-    this.filtroDivision    = 'todos';
+    this.terminoBusqueda = '';
+    this.filtroDivision = 'todos';
     this.filtroSubdivision = 'todos';
+    this.actualizarSubdivisiones();
     this.aplicarFiltros();
   }
 
@@ -259,45 +297,45 @@ onDivisionChange() {
   }
 
   verFicha(item: any) {
-    this.fichaItem    = item;
+    this.fichaItem = item;
     this.fichaVisible = true;
   }
 
   cerrarFicha() {
     this.fichaVisible = false;
-    this.fichaItem    = null;
+    this.fichaItem = null;
   }
 
   async editar(item: any) {
-  const alert = await this.alertCtrl.create({
-    header: 'Editar registro',
-    message: `¿Deseas editar esta ${item._tipo.toLowerCase()}?`,
-    cssClass: 'alert-personalizado',
-    buttons: [
-      { text: 'Cancelar', role: 'cancel' },
-      {
-        text: 'Editar',
-        handler: () => {
-          const ruta = item._tipo === 'Temporada' ? '/temporadas' : '/partidos';
-          this.router.navigate([ruta], {
-            queryParams: {
-              id: item.id,
-              modo: 'editar',
-              origen: 'admin'
-            }
-          });
+    const alert = await this.alertCtrl.create({
+      header: 'Editar registro',
+      message: `¿Deseas editar esta ${item._tipo.toLowerCase()}?`,
+      cssClass: 'alert-personalizado',
+      buttons: [
+        { text: 'Cancelar', role: 'cancel' },
+        {
+          text: 'Editar',
+          handler: () => {
+            const ruta = item._tipo === 'Temporada' ? '/temporadas' : '/partidos';
+            this.router.navigate([ruta], {
+              queryParams: {
+                id: item.id,
+                modo: 'editar',
+                origen: 'admin'
+              }
+            });
+          }
         }
-      }
-    ]
-  });
+      ]
+    });
 
-  await alert.present();
-}
+    await alert.present();
+  }
 
   async eliminar(item: any) {
     const alert = await this.alertCtrl.create({
-      header:   'Eliminar registro',
-      message:  `¿Estás seguro de eliminar esta ${item._tipo.toLowerCase()}?`,
+      header: 'Eliminar registro',
+      message: `¿Estás seguro de eliminar esta ${item._tipo.toLowerCase()}?`,
       cssClass: 'alert-eliminar',
       buttons: [
         { text: 'Cancelar', role: 'cancel' },
@@ -306,14 +344,16 @@ onDivisionChange() {
           role: 'destructive',
           handler: async () => {
             if (item._tipo === 'Temporada') {
-              const partidos  = await this.dataService.getPartidos();
+              const partidos = await this.dataService.getPartidos();
               const asociados = partidos.some(
                 p => String(p.temporadaId) === String(item.id)
               );
 
               if (asociados) {
-                localStorage.setItem('historial_mensaje',
-                  'No puedes eliminar una temporada con partidos asociados.');
+                localStorage.setItem(
+                  'historial_mensaje',
+                  'No puedes eliminar una temporada con partidos asociados.'
+                );
                 localStorage.setItem('historial_mensaje_color', 'danger');
                 this.mostrarMensajeNavegacion();
                 return;
@@ -334,27 +374,29 @@ onDivisionChange() {
         }
       ]
     });
+
     await alert.present();
   }
 
   cerrarSesion() {
-  localStorage.removeItem('sesion_activa');
-  this.router.navigate(['/home']);
+    localStorage.removeItem('sesion_activa');
+    this.router.navigate(['/home']);
   }
 
   ir(ruta: string) {
-  this.router.navigate([ruta], {
-    queryParams: {
-      origen: 'admin'
-    }
-  });
-}
+    this.router.navigate([ruta], {
+      queryParams: {
+        origen: 'admin'
+      }
+    });
+  }
 
   mostrarMensajeNavegacion() {
-    const msg   = localStorage.getItem('historial_mensaje');
+    const msg = localStorage.getItem('historial_mensaje');
     const color = localStorage.getItem('historial_mensaje_color');
+
     if (msg) {
-      this.mensaje      = msg;
+      this.mensaje = msg;
       this.mensajeColor = color ?? 'success';
       localStorage.removeItem('historial_mensaje');
       localStorage.removeItem('historial_mensaje_color');

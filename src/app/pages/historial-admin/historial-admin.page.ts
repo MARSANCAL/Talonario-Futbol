@@ -34,7 +34,7 @@ import { Club } from '../../models/club.model';
   ]
 })
 export class HistorialAdminPage implements OnInit {
-terminoBusqueda = '';
+  terminoBusqueda = '';
 
   fichaVisible = false;
   fichaItem: any = null;
@@ -58,6 +58,8 @@ terminoBusqueda = '';
   filtroClub = 'todos';
 
   clubes: Club[] = [];
+  logosClubes: Record<string, string> = {};
+
   listaCompleta: any[] = [];
   listaFiltrada: any[] = [];
 
@@ -83,41 +85,63 @@ terminoBusqueda = '';
     });
   }
 
-  ngOnInit() {
-    this.clubes = this.dataService.clubes;
+  async ngOnInit() {
+    await this.cargarClubes();
   }
 
   async ionViewWillEnter() {
+    await this.cargarClubes();
     await this.dataService.verificarAtrasados();
     await this.cargarDatos();
     this.mostrarMensajeNavegacion();
   }
 
+  async cargarClubes() {
+    this.clubes = await this.dataService.getClubes();
+    this.logosClubes = {};
+
+    for (const club of this.clubes) {
+      this.logosClubes[club.nombre] = club.logo || 'assets/img/clubs/default.png';
+    }
+  }
+
   async cargarDatos() {
     const ingresos: any[] = (await this.dataService.getIngresos())
-      .map(i => ({ ...i, _tipo: 'Ingreso' }));
+      .map(i => ({
+        ...i,
+        _tipo: 'Ingreso',
+        fechaCreacion: this.dataService.formatearFecha(i.fechaCreacion),
+        fechaLimite: i.fechaLimite ? this.dataService.formatearFecha(i.fechaLimite) : ''
+      }));
 
     const egresos: any[] = (await this.dataService.getEgresos())
-      .map(e => ({ ...e, _tipo: 'Egreso' }));
+      .map(e => ({
+        ...e,
+        _tipo: 'Egreso',
+        fechaCreacion: this.dataService.formatearFecha(e.fechaCreacion),
+        fechaLimite: ''
+      }));
 
     this.totalIngresosGlobal = ingresos.reduce((acc, i) => acc + Number(i.monto || 0), 0);
     this.totalEgresosGlobal = egresos.reduce((acc, e) => acc + Number(e.total || 0), 0);
     this.balanceGlobal = this.totalIngresosGlobal - this.totalEgresosGlobal;
 
     this.listaCompleta = [...ingresos, ...egresos]
-      .sort((a, b) => this.parsearFecha(b.fechaCreacion).getTime() - this.parsearFecha(a.fechaCreacion).getTime());
+      .sort((a, b) =>
+        this.parsearFecha(b.fechaCreacion).getTime() - this.parsearFecha(a.fechaCreacion).getTime()
+      );
 
     this.calcularProximosVencer(ingresos);
     this.aplicarFiltros();
   }
 
   parsearFecha(fecha: any): Date {
-      return (this.dataService as any).parsearFecha(fecha);
-
+    return this.dataService.parsearFecha(fecha);
   }
+
   formatearFecha(fecha: any): string {
-  return this.dataService.formatearFecha(fecha);
-}
+    return this.dataService.formatearFecha(fecha);
+  }
 
   buscar(evento: any) {
     this.terminoBusqueda = evento.target.value?.toLowerCase().trim() ?? '';
@@ -272,13 +296,13 @@ terminoBusqueda = '';
     if (this.filtroEstado !== 'todos') partes.push(`Estado: ${this.filtroEstado}`);
 
     if (this.filtroPeriodo !== 'todos') {
-      const labels: any = {
+      const labels: Record<string, string> = {
         hoy: 'Hoy',
         semana: 'Última semana',
         mes: 'Este mes',
         anio: 'Este año'
       };
-      partes.push(labels[this.filtroPeriodo]);
+      partes.push(labels[this.filtroPeriodo] ?? this.filtroPeriodo);
     }
 
     this.labelFiltrado = partes.join(' · ');
@@ -353,15 +377,15 @@ terminoBusqueda = '';
     this.fichaVisible = false;
     this.fichaItem = null;
 
-    if (item._tipo === 'Ingreso') {
-      this.router.navigate(['/ingresos'], {
-        queryParams: { id: item.id, modo: 'editar' }
-      });
-    } else {
-      this.router.navigate(['/egresos'], {
-        queryParams: { id: item.id, modo: 'editar' }
-      });
-    }
+    const ruta = item._tipo === 'Ingreso' ? '/ingresos' : '/egresos';
+
+    this.router.navigate([ruta], {
+      queryParams: {
+        id: item.id,
+        modo: 'editar',
+        origen: 'admin'
+      }
+    });
   }
 
   async eliminar(item: any) {
@@ -401,7 +425,7 @@ terminoBusqueda = '';
   }
 
   getLogoClub(nombre: string): string {
-    return this.dataService.getLogoClub(nombre);
+    return this.logosClubes[nombre] || 'assets/img/clubs/default.png';
   }
 
   puedePagarse(item: any): boolean {

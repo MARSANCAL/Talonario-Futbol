@@ -10,11 +10,23 @@ import { Club } from '../models/club.model';
 
 const MODO: 'local' | 'firebase' = 'firebase';
 
+export interface ClubCatalogo {
+  nombre: string;
+  logo: string;
+}
+
+export interface DivisionCatalogo {
+  nombre: string;
+  subdivisiones: string[];
+}
+
 @Injectable({ providedIn: 'root' })
 export class DataService {
   private storage: StorageService;
 
-  readonly clubes: Club[] = [
+  readonly logoClubDefault = 'assets/img/clubs/default.png';
+
+  readonly clubesCatalogo: ClubCatalogo[] = [
     { nombre: 'Bandera de Chile', logo: 'assets/img/clubs/logo-Bandera-de-Chile.png' },
     { nombre: 'Canal Beagle', logo: 'assets/img/clubs/logo-Canal-Beagle.png' },
     { nombre: 'Cardenal Caro', logo: 'assets/img/clubs/logo-Cardenal-Caro.png' },
@@ -25,7 +37,7 @@ export class DataService {
     { nombre: 'José Miguel Carrera', logo: 'assets/img/clubs/logo-Jose-Miguel-Carrera.png' },
     { nombre: 'Juventud Santa María', logo: 'assets/img/clubs/logo-Juventud-Santa-Maria.png' },
     { nombre: 'Las Colinas', logo: 'assets/img/clubs/logo-Las-Colinas.png' },
-    { nombre: 'Lomas Chorrillos', logo: 'assets/img/clubs/logo-Lomas-Chorrillos.png' },
+    { nombre: 'Lomas Chorrillos', logo: 'assets/img/clubs/logo-Lomas-de-Chorrillos.png' },
     { nombre: 'Monterrey', logo: 'assets/img/clubs/logo-Monterrey.png' },
     { nombre: 'René Quitral', logo: 'assets/img/clubs/logo-Rene-Quitral.png' },
     { nombre: 'Serena', logo: 'assets/img/clubs/logo-Serena.png' },
@@ -34,7 +46,7 @@ export class DataService {
     { nombre: 'Villa Dulce CRAV', logo: 'assets/img/clubs/logo-Villa-Dulce.png' }
   ];
 
-  readonly divisiones: string[] = ['Adulto', 'Cadetes'];
+  readonly divisionesCatalogo: string[] = ['Adulto', 'Cadetes'];
 
   readonly subdivisionesAdulto: string[] = [
     '1º Adulto',
@@ -42,9 +54,9 @@ export class DataService {
     '3º Adulto',
     'Femenino',
     'Senior',
-    'Senior+60',
     'Super Senior',
-    'Viejos Tercios'
+    'Viejos Tercios',
+    'Senior+60'
   ];
 
   readonly subdivisionesCadetes: string[] = [
@@ -71,24 +83,12 @@ export class DataService {
       : this.localService;
   }
 
-  getClubes(): Club[] {
-    return this.clubes;
-  }
-
-  getLogoClub(nombre: string): string {
-    return this.clubes.find(c => c.nombre === nombre)?.logo ?? 'assets/img/clubs/default.png';
-  }
-
-  getSubdivisionesPorDivision(division: string): string[] {
-    if (division === 'Adulto') {
-      return this.subdivisionesAdulto;
-    }
-
-    if (division === 'Cadetes') {
-      return this.subdivisionesCadetes;
-    }
-
-    return [];
+  private normalizarTexto(texto: string): string {
+    return (texto || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .trim()
+      .toLowerCase();
   }
 
   parsearFecha(fecha: any): Date {
@@ -218,23 +218,185 @@ export class DataService {
     return anioFecha === anioActual;
   }
 
-  getIngresos() { return this.storage.getIngresos(); }
-  guardarIngreso(i: Ingreso) { return this.storage.guardarIngreso(i); }
-  actualizarIngreso(i: Ingreso) { return this.storage.actualizarIngreso(i); }
-  eliminarIngreso(id: string) { return this.storage.eliminarIngreso(id); }
+  getClubesCatalogo(): ClubCatalogo[] {
+    return [...this.clubesCatalogo];
+  }
 
-  getEgresos() { return this.storage.getEgresos(); }
-  guardarEgreso(e: Egreso) { return this.storage.guardarEgreso(e); }
-  actualizarEgreso(e: Egreso) { return this.storage.actualizarEgreso(e); }
-  eliminarEgreso(id: string) { return this.storage.eliminarEgreso(id); }
+  getLogoCatalogoPorNombre(nombre: string): string {
+    const nombreNormalizado = this.normalizarTexto(nombre);
 
-  getTemporadas() { return this.storage.getTemporadas(); }
-  guardarTemporada(t: Temporada) { return this.storage.guardarTemporada(t); }
-  actualizarTemporada(t: Temporada) { return this.storage.actualizarTemporada(t); }
-  eliminarTemporada(id: string) { return this.storage.eliminarTemporada(id); }
+    const clubCatalogo = this.clubesCatalogo.find(
+      c => this.normalizarTexto(c.nombre) === nombreNormalizado
+    );
 
-  getPartidos() { return this.storage.getPartidos(); }
-  guardarPartido(p: Partido) { return this.storage.guardarPartido(p); }
-  actualizarPartido(p: Partido) { return this.storage.actualizarPartido(p); }
-  eliminarPartido(id: string) { return this.storage.eliminarPartido(id); }
+    return clubCatalogo?.logo || this.logoClubDefault;
+  }
+
+  getSubdivisionesCatalogoPorDivision(division: string): string[] {
+    switch (division) {
+      case 'Adulto':
+        return [...this.subdivisionesAdulto];
+      case 'Cadetes':
+        return [...this.subdivisionesCadetes];
+      default:
+        return [];
+    }
+  }
+
+  getCatalogoDivisionesConSubdivisiones(): DivisionCatalogo[] {
+    return this.divisionesCatalogo.map(nombre => ({
+      nombre,
+      subdivisiones: this.getSubdivisionesCatalogoPorDivision(nombre)
+    }));
+  }
+
+  getIngresos() {
+    return this.storage.getIngresos();
+  }
+
+  guardarIngreso(i: Ingreso) {
+    return this.storage.guardarIngreso(i);
+  }
+
+  actualizarIngreso(i: Ingreso) {
+    return this.storage.actualizarIngreso(i);
+  }
+
+  eliminarIngreso(id: string) {
+    return this.storage.eliminarIngreso(id);
+  }
+
+  getEgresos() {
+    return this.storage.getEgresos();
+  }
+
+  guardarEgreso(e: Egreso) {
+    return this.storage.guardarEgreso(e);
+  }
+
+  actualizarEgreso(e: Egreso) {
+    return this.storage.actualizarEgreso(e);
+  }
+
+  eliminarEgreso(id: string) {
+    return this.storage.eliminarEgreso(id);
+  }
+
+  getTemporadas() {
+    return this.storage.getTemporadas();
+  }
+
+  guardarTemporada(t: Temporada) {
+    return this.storage.guardarTemporada(t);
+  }
+
+  actualizarTemporada(t: Temporada) {
+    return this.storage.actualizarTemporada(t);
+  }
+
+  eliminarTemporada(id: string) {
+    return this.storage.eliminarTemporada(id);
+  }
+
+  getPartidos() {
+    return this.storage.getPartidos();
+  }
+
+  guardarPartido(p: Partido) {
+    return this.storage.guardarPartido(p);
+  }
+
+  actualizarPartido(p: Partido) {
+    return this.storage.actualizarPartido(p);
+  }
+
+  eliminarPartido(id: string) {
+    return this.storage.eliminarPartido(id);
+  }
+
+  getClubes() {
+    return this.storage.getClubes();
+  }
+
+  guardarClub(club: Club) {
+    return this.storage.guardarClub(club);
+  }
+
+  actualizarClub(club: Club) {
+    return this.storage.actualizarClub(club);
+  }
+
+  eliminarClub(id: string) {
+    return this.storage.eliminarClub(id);
+  }
+
+  subirLogoClub(file: File, clubId: string): Promise<string> {
+    return Promise.resolve(this.logoClubDefault);
+  }
+
+  async getLogoClub(nombre: string): Promise<string> {
+    const clubes = await this.getClubes();
+
+    const clubGuardado = clubes.find(
+      c => this.normalizarTexto(c.nombre) === this.normalizarTexto(nombre)
+    );
+
+    if (clubGuardado?.logo) {
+      return clubGuardado.logo;
+    }
+
+    return this.getLogoCatalogoPorNombre(nombre);
+  }
+
+  async getClubPorNombre(nombre: string): Promise<Club | null> {
+    const clubes = await this.getClubes();
+
+    return clubes.find(
+      c => this.normalizarTexto(c.nombre) === this.normalizarTexto(nombre)
+    ) ?? null;
+  }
+
+  async getDivisionesPorClub(nombreClub: string): Promise<string[]> {
+    const club = await this.getClubPorNombre(nombreClub);
+
+    if (!club || !Array.isArray(club.divisiones)) return [];
+
+    return club.divisiones
+      .filter(d => Array.isArray(d.subdivisiones) && d.subdivisiones.length > 0)
+      .map(d => d.nombre);
+  }
+
+  async getSubdivisionesPorClubYDivision(
+    nombreClub: string,
+    nombreDivision: string
+  ): Promise<string[]> {
+    const club = await this.getClubPorNombre(nombreClub);
+
+    if (!club || !Array.isArray(club.divisiones)) return [];
+
+    const division = club.divisiones.find(
+      d => this.normalizarTexto(d.nombre) === this.normalizarTexto(nombreDivision)
+    );
+
+    if (!division || !Array.isArray(division.subdivisiones)) return [];
+
+    return [...division.subdivisiones];
+  }
+
+  async clubTieneDivision(nombreClub: string, division: string): Promise<boolean> {
+    const divisiones = await this.getDivisionesPorClub(nombreClub);
+    return divisiones.some(d => this.normalizarTexto(d) === this.normalizarTexto(division));
+  }
+
+  async clubTieneSubdivision(
+    nombreClub: string,
+    division: string,
+    subdivision: string
+  ): Promise<boolean> {
+    const subdivisiones = await this.getSubdivisionesPorClubYDivision(nombreClub, division);
+
+    return subdivisiones.some(
+      s => this.normalizarTexto(s) === this.normalizarTexto(subdivision)
+    );
+  }
 }

@@ -4,6 +4,7 @@ import { Ingreso } from '../models/ingreso.model';
 import { Egreso } from '../models/egreso.model';
 import { Temporada } from '../models/temporada.model';
 import { Partido } from '../models/partido.model';
+import { Club } from '../models/club.model';
 
 @Injectable({ providedIn: 'root' })
 export class LocalStorageService extends StorageService {
@@ -12,6 +13,7 @@ export class LocalStorageService extends StorageService {
   private readonly KEY_EGRESOS  = 'adf_egresos';
   private readonly KEY_TEMPORADAS = 'adf_temporadas';
   private readonly KEY_PARTIDOS = 'adf_partidos';
+  private readonly KEY_CLUBES = 'adf_clubes';
   // ── Helpers privados ──────────────────────────────
 
   private leer<T>(key: string): T[] {
@@ -117,5 +119,38 @@ export class LocalStorageService extends StorageService {
     const lista = this.leer<Partido>(this.KEY_PARTIDOS)
       .filter(p => p.id !== id);
     this.escribir(this.KEY_PARTIDOS, lista);
+  }
+
+  // ── Clubes ──────────────────────────────────────
+
+  async getClubes(): Promise<Club[]> {
+    return this.leer<Club>(this.KEY_CLUBES);
+  }
+
+  async guardarClub(club: Club): Promise<void> {
+    const lista = this.leer<Club>(this.KEY_CLUBES);
+    lista.push(club);
+    this.escribir(this.KEY_CLUBES, lista);
+  }
+
+  async actualizarClub(club: Club): Promise<void> {
+    const lista = this.leer<Club>(this.KEY_CLUBES)
+      .map(c => c.id === club.id ? club : c);
+    this.escribir(this.KEY_CLUBES, lista);
+  }
+
+  async eliminarClub(id: string): Promise<void> {
+    const lista = this.leer<Club>(this.KEY_CLUBES)
+      .filter(c => c.id !== id);
+    this.escribir(this.KEY_CLUBES, lista);
+  }
+  
+  async subirLogoClub(file: File, clubId: string): Promise<string> {
+    return await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result));
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
   }
 }

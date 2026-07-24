@@ -1,0 +1,235 @@
+<ion-content class="fondo">
+  <ion-button class="action-btn1 gold btn-volver" (click)="volver()">
+    <ion-icon name="arrow-back-outline"></ion-icon>
+    Volver
+  </ion-button>
+
+  <div class="contenedor" *ngIf="form">
+    <ion-card class="main-card">
+
+      <div class="page-head">
+        <div>
+          <h1 class="ion-text-center titulo">
+            {{ modoEditar ? 'Editar club' : 'Gestión de clubes' }}
+          </h1>
+        </div>
+      </div>
+
+      <ion-card-content>
+        <p class="ion-text-center subtitulo-seccion">
+          Selecciona un club del catálogo y define sus subdivisiones habilitadas.
+        </p>
+
+        <div *ngIf="mensaje" class="ion-text-center ion-padding-bottom">
+          <ion-text [color]="mensajeColor">
+            <strong>{{ mensaje }}</strong>
+          </ion-text>
+        </div>
+
+        <section class="panel formulario-panel">
+          <div class="panel-header">
+            <h2>{{ modoEditar ? 'Editar club' : 'Nuevo club' }}</h2>
+            <p>Selecciona el club y marca las subdivisiones que tendrá disponibles.</p>
+          </div>
+
+          <form [formGroup]="form" (ngSubmit)="guardarClub()" class="club-form">
+            <ion-grid>
+              <ion-row>
+                <ion-col size="12" size-md="7">
+                  <div class="campo">
+                    <label>Club</label>
+
+                    <ion-select
+                      formControlName="nombre"
+                      interface="alert"
+                      placeholder="Seleccione un club"
+                      toggleIcon="chevron-down-outline"
+                      (ionChange)="onClubCatalogoChange($event)"
+                      [interfaceOptions]="selectOpts">
+                      <ion-select-option *ngFor="let clubCatalogo of clubesCatalogo" [value]="clubCatalogo.nombre">
+                        {{ clubCatalogo.nombre }}
+                      </ion-select-option>
+                    </ion-select>
+
+                    <small *ngIf="controlInvalido('nombre')" class="error-text">
+                      Debes seleccionar un club.
+                    </small>
+                  </div>
+                </ion-col>
+
+                <ion-col size="12" size-md="5">
+                  <div class="logo-preview">
+                    <ng-container *ngIf="previewLogo; else sinLogo">
+                      <img
+                        [src]="previewLogo"
+                        alt="Preview logo club"
+                        (error)="onLogoError($event)" />
+                    </ng-container>
+
+                    <ng-template #sinLogo>
+                      <div class="logo-placeholder">
+                        <ion-icon name="image-outline"></ion-icon>
+                        <span>Sin logo seleccionado</span>
+                      </div>
+                    </ng-template>
+                  </div>
+                </ion-col>
+              </ion-row>
+            </ion-grid>
+
+            <div class="catalogo-bloque">
+              <h3>Divisiones y subdivisiones</h3>
+
+              <ion-accordion-group class="divisiones-acordeon" multiple="true">
+                <ion-accordion
+                  *ngFor="let division of catalogoDivisiones"
+                  [value]="division.nombre"
+                  class="division-accordion">
+
+                  <ion-item slot="header" lines="none" class="division-header">
+                    <div class="division-header-content">
+                      <div class="division-header-textos">
+                        <h4>{{ division.nombre }}</h4>
+                        <p>
+                          {{ seleccionSubdivisiones[division.nombre]?.length || 0 }}
+                          subdivisión(es) seleccionada(s)
+                        </p>
+                      </div>
+
+                    </div>
+                  </ion-item>
+
+                  <div slot="content" class="division-card">
+                    <div class="subdivisiones-grid">
+                      <label class="check-item" *ngFor="let sub of division.subdivisiones">
+                        <input
+                          type="checkbox"
+                          [checked]="estaSubdivisionSeleccionada(division.nombre, sub)"
+                          (change)="toggleSubdivision(division.nombre, sub, $event)" />
+                        <span>{{ sub }}</span>
+                      </label>
+                    </div>
+                  </div>
+                </ion-accordion>
+              </ion-accordion-group>
+            </div>
+
+            <div class="form-actions">
+              <ion-button expand="block" type="submit" [disabled]="guardando">
+                <ion-icon name="save-outline" slot="start"></ion-icon>
+                {{ modoEditar ? 'Guardar cambios' : 'Agregar club' }}
+              </ion-button>
+
+              <ion-button
+                *ngIf="modoEditar"
+                expand="block"
+                fill="outline"
+                color="medium"
+                type="button"
+                (click)="cancelarEdicion()">
+                Cancelar edición
+              </ion-button>
+            </div>
+          </form>
+        </section>
+
+        <section class="panel listado-panel">
+          <div class="panel-header">
+            <h2>Clubes creados</h2>
+            <p>Revisa los clubes registrados y edítalos o elimínalos.</p>
+          </div>
+
+          <div *ngIf="clubes.length === 0" class="empty-state">
+            <ion-icon name="shield-outline" size="large"></ion-icon>
+            <p>No hay clubes creados todavía.</p>
+          </div>
+
+          <div class="tabla-scroll" *ngIf="clubes.length > 0">
+            <ion-grid class="tabla-movimientos desktop-only">
+              <ion-row class="header-row">
+                <ion-col size="3"><strong>Club</strong></ion-col>
+                <ion-col size="2"><strong>Logo</strong></ion-col>
+                <ion-col size="5"><strong>Estructura asignada</strong></ion-col>
+                <ion-col size="2"><strong>Acciones</strong></ion-col>
+              </ion-row>
+
+              <ion-row *ngFor="let club of clubes" class="data-row">
+                <ion-col size="3">
+                  <div class="club-nombre strong">{{ club.nombre }}</div>
+                </ion-col>
+
+                <ion-col size="2">
+                  <div class="club-logo-wrap">
+                    <img
+                      class="logo-club"
+                      [src]="club.logo || logoDefault"
+                      alt="Logo club"
+                      (error)="onLogoError($event)" />
+                  </div>
+                </ion-col>
+
+                <ion-col size="5">
+                  <div class="estructura-resumen">
+                    {{ getResumenDivisiones(club) || 'Sin estructura asignada' }}
+                  </div>
+                </ion-col>
+
+                <ion-col size="2">
+                  <div class="acciones-grupo">
+                    <ion-button fill="clear" color="warning" size="small" (click)="editarClub(club)">
+                      <ion-icon slot="icon-only" name="create-outline"></ion-icon>
+                    </ion-button>
+
+                    <ion-button fill="clear" color="danger" size="small" (click)="eliminarClub(club)">
+                      <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+                    </ion-button>
+                  </div>
+                </ion-col>
+              </ion-row>
+            </ion-grid>
+          </div>
+
+          <div class="mobile-only" *ngIf="clubes.length > 0">
+            <div *ngFor="let club of clubes" class="mov-card">
+              <div class="mov-card-top">
+                <div class="mov-card-club">
+                  <img
+                    [src]="club.logo || logoDefault"
+                    [alt]="club.nombre"
+                    class="club-logo"
+                    (error)="onLogoError($event)" />
+                  <div>
+                    <div class="mov-label">Club</div>
+                    <div class="mov-value">{{ club.nombre }}</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="mov-card-body">
+                <div class="mov-card-simple">
+                  <div class="mov-label">Estructura</div>
+                  <div class="mov-value">
+                    {{ getResumenDivisiones(club) || 'Sin estructura asignada' }}
+                  </div>
+                </div>
+              </div>
+
+              <div class="mov-card-actions">
+                <ion-button fill="clear" color="warning" size="small" (click)="editarClub(club)">
+                  <ion-icon slot="start" name="create-outline"></ion-icon>
+                  Editar
+                </ion-button>
+
+                <ion-button fill="clear" color="danger" size="small" (click)="eliminarClub(club)">
+                  <ion-icon slot="start" name="trash-outline"></ion-icon>
+                  Eliminar
+                </ion-button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </ion-card-content>
+    </ion-card>
+  </div>
+</ion-content>

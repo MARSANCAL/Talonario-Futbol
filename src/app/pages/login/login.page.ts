@@ -4,8 +4,13 @@ import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { 
   IonContent, IonInput, IonGrid, IonRow, 
-  IonCol, IonButton, IonImg, IonCard, IonText 
+  IonCol, IonButton, IonImg, IonCard, IonText, IonIcon
 } from '@ionic/angular/standalone';
+import {
+  arrowBackOutline
+} from 'ionicons/icons';
+import { addIcons } from 'ionicons';
+
 
 @Component({
   selector: 'app-login',
@@ -17,7 +22,7 @@ import {
     ReactiveFormsModule,
     IonCard, IonText, IonInput,
     IonImg, IonContent, IonGrid,
-    IonRow, IonCol, IonButton,
+    IonRow, IonCol, IonButton, IonIcon
   ],
 })
 export class LoginPage {
@@ -27,6 +32,9 @@ export class LoginPage {
   private readonly CLAVE_CORRECTA = 'clave1230';
 
   constructor(private fb: FormBuilder, private router: Router) {
+
+    addIcons({ arrowBackOutline });
+
     this.form = this.fb.group({
       password: ['', Validators.required]
     });
@@ -48,5 +56,9 @@ export class LoginPage {
       this.errorMessage = 'Contraseña incorrecta. Intente nuevamente.';
       this.form.get('password')?.reset();  // limpia el campo
     }
+  }
+
+  volver() {
+    this.router.navigate(['/home']);
   }
 }

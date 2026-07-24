@@ -59,6 +59,8 @@ export class HistorialPage implements OnInit {
   filtroClub = 'todos';
 
   clubes: Club[] = [];
+  logosClubes: Record<string, string> = {};
+
   listaCompleta: any[] = [];
   listaFiltrada: any[] = [];
 
@@ -85,64 +87,75 @@ export class HistorialPage implements OnInit {
     });
   }
 
-  ngOnInit() {
-    this.clubes = this.dataService.clubes;
+  async ngOnInit() {
+    await this.cargarClubes();
   }
 
   async ionViewWillEnter() {
+    await this.cargarClubes();
     await this.dataService.verificarAtrasados();
     await this.cargarDatos();
     this.mostrarMensajeNavegacion();
   }
 
+  async cargarClubes() {
+    this.clubes = await this.dataService.getClubes();
+    this.logosClubes = {};
+
+    for (const club of this.clubes) {
+      this.logosClubes[club.nombre] = club.logo || 'assets/img/clubs/default.png';
+    }
+  }
+
   async cargarDatos() {
-  const ingresosRaw: any[] = (await this.dataService.getIngresos())
-    .map(i => ({ ...i, _tipo: 'Ingreso' }));
+    const ingresosRaw: any[] = (await this.dataService.getIngresos())
+      .map(i => ({ ...i, _tipo: 'Ingreso' }));
 
-  const egresosRaw: any[] = (await this.dataService.getEgresos())
-    .map(e => ({ ...e, _tipo: 'Egreso' }));
+    const egresosRaw: any[] = (await this.dataService.getEgresos())
+      .map(e => ({ ...e, _tipo: 'Egreso' }));
 
-  this.totalIngresosGlobal = ingresosRaw
-    .reduce((acc, i) => acc + Number(i.monto || 0), 0);
+    this.totalIngresosGlobal = ingresosRaw
+      .reduce((acc, i) => acc + Number(i.monto || 0), 0);
 
-  this.totalEgresosGlobal = egresosRaw
-    .reduce((acc, e) => acc + Number(e.total || 0), 0);
+    this.totalEgresosGlobal = egresosRaw
+      .reduce((acc, e) => acc + Number(e.total || 0), 0);
 
-  this.balanceGlobal = this.totalIngresosGlobal - this.totalEgresosGlobal;
+    this.balanceGlobal = this.totalIngresosGlobal - this.totalEgresosGlobal;
 
-  const combinada = [...ingresosRaw, ...egresosRaw]
-    .sort((a, b) =>
-      this.dataService.parsearFecha(b.fechaCreacion).getTime() -
-      this.dataService.parsearFecha(a.fechaCreacion).getTime()
-    );
+    const combinada = [...ingresosRaw, ...egresosRaw]
+      .sort((a, b) =>
+        this.dataService.parsearFecha(b.fechaCreacion).getTime() -
+        this.dataService.parsearFecha(a.fechaCreacion).getTime()
+      );
 
-  this.listaCompleta = combinada.map(item => ({
-    ...item,
-    fechaCreacion: this.dataService.formatearFecha(item.fechaCreacion),
-    fechaLimite: item.fechaLimite
-      ? this.dataService.formatearFecha(item.fechaLimite)
-      : ''
-  }));
+    this.listaCompleta = combinada.map(item => ({
+      ...item,
+      fechaCreacion: this.dataService.formatearFecha(item.fechaCreacion),
+      fechaLimite: item.fechaLimite
+        ? this.dataService.formatearFecha(item.fechaLimite)
+        : ''
+    }));
 
-  const ingresos = ingresosRaw.map(i => ({
-    ...i,
-    fechaCreacion: this.dataService.formatearFecha(i.fechaCreacion),
-    fechaLimite: i.fechaLimite
-      ? this.dataService.formatearFecha(i.fechaLimite)
-      : ''
-  }));
+    const ingresos = ingresosRaw.map(i => ({
+      ...i,
+      fechaCreacion: this.dataService.formatearFecha(i.fechaCreacion),
+      fechaLimite: i.fechaLimite
+        ? this.dataService.formatearFecha(i.fechaLimite)
+        : ''
+    }));
 
-  this.calcularProximosVencer(ingresos);
-  this.aplicarFiltros();
-}
+    this.calcularProximosVencer(ingresos);
+    this.aplicarFiltros();
+  }
 
-parsearFecha(fecha: any): Date {
-  return (this.dataService as any).parsearFecha(fecha);
-}
+  parsearFecha(fecha: any): Date {
+    return this.dataService.parsearFecha(fecha);
+  }
 
-formatearFecha(fecha: any): string {
-  return this.dataService.formatearFecha(fecha);
-}
+  formatearFecha(fecha: any): string {
+    return this.dataService.formatearFecha(fecha);
+  }
+
   buscar(evento: any) {
     this.terminoBusqueda = evento.target.value?.toLowerCase().trim() ?? '';
     this.aplicarFiltros();
@@ -294,13 +307,13 @@ formatearFecha(fecha: any): string {
     if (this.filtroEstado !== 'todos') partes.push(`Estado: ${this.filtroEstado}`);
 
     if (this.filtroPeriodo !== 'todos') {
-      const labels: any = {
+      const labels: Record<string, string> = {
         hoy: 'Hoy',
         semana: 'Última semana',
         mes: 'Este mes',
         anio: 'Este año'
       };
-      partes.push(labels[this.filtroPeriodo]);
+      partes.push(labels[this.filtroPeriodo] ?? this.filtroPeriodo);
     }
 
     this.labelFiltrado = partes.join(' · ');
@@ -372,7 +385,7 @@ formatearFecha(fecha: any): string {
   }
 
   getLogoClub(nombre: string): string {
-    return this.dataService.getLogoClub(nombre);
+    return this.logosClubes[nombre] || 'assets/img/clubs/default.png';
   }
 
   puedePagarse(item: any): boolean {

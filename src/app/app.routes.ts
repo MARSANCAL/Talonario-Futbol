@@ -29,19 +29,29 @@ export const routes: Routes = [
   },
   {
     path: 'temporadas',
-    loadComponent: () => import('./pages/temporadas/temporadas.page').then( m => m.TemporadasPage)
+    loadComponent: () => import('./pages/temporadas/temporadas.page').then( m => m.TemporadasPage),
+    canMatch: [authguardGuard] // Use canMatch for guards in modern Angular
   },
   {
     path: 'partidos',
-    loadComponent: () => import('./pages/partidos/partidos.page').then( m => m.PartidosPage)
+    loadComponent: () => import('./pages/partidos/partidos.page').then( m => m.PartidosPage),
+    canMatch: [authguardGuard] // Use canMatch for guards in modern Angular
+
   },
   {
     path: 'configuraciones',
-    loadComponent: () => import('./pages/configuraciones/configuraciones.page').then( m => m.ConfiguracionesPage)
+    loadComponent: () => import('./pages/configuraciones/configuraciones.page').then( m => m.ConfiguracionesPage),
+    canMatch: [authguardGuard] // Use canMatch for guards in modern Angular
+
   },
   {
     path: 'historial-admin',
-    loadComponent: () => import('./pages/historial-admin/historial-admin.page').then( m => m.HistorialAdminPage)
+    loadComponent: () => import('./pages/historial-admin/historial-admin.page').then( m => m.HistorialAdminPage),
+    canMatch: [authguardGuard] // Use canMatch for guards in modern Angular
+  },
+  {
+    path: 'clubs',
+    loadComponent: () => import('./pages/clubs/clubs.page').then( m => m.ClubsPage)
   },
 
 ];

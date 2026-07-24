@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
@@ -9,6 +9,8 @@ import {
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import { arrowBackOutline, enterOutline } from 'ionicons/icons';
+import { Subscription } from 'rxjs';
+
 import { DataService } from '../../services/data';
 import { Ingreso } from '../../models/ingreso.model';
 import { Club } from '../../models/club.model';
@@ -25,7 +27,7 @@ import { Club } from '../../models/club.model';
     IonSelect, IonSelectOption, IonButton, IonIcon, IonText
   ]
 })
-export class IngresosPage implements OnInit {
+export class IngresosPage implements OnInit, OnDestroy {
   selectOpts = {
     cssClass: 'alert-personalizado',
     header: 'Selecciona una opción',
@@ -38,15 +40,20 @@ export class IngresosPage implements OnInit {
   valoresOriginales: Ingreso | null = null;
 
   clubes: Club[] = [];
-  divisiones: string[] = [];
+  divisionesFiltradas: string[] = [];
   subdivisionesFiltradas: string[] = [];
   conceptos: string[] = [];
   formatosPago: string[] = [];
   estados: string[] = [];
 
-  esperandoConfirmacion = false;
+  logosClubes: Record<string, string> = {};
 
+  esperandoConfirmacion = false;
   origen: 'cajera' | 'admin' = 'cajera';
+
+  private routeSub?: Subscription;
+  private clubSub?: Subscription;
+  private divisionSub?: Subscription;
 
   constructor(
     private fb: FormBuilder,
@@ -58,18 +65,23 @@ export class IngresosPage implements OnInit {
     addIcons({ arrowBackOutline, enterOutline });
   }
 
-  ngOnInit() {
-    
-    this.clubes = this.dataService.clubes;
-    this.divisiones = this.dataService.divisiones;
+  async ngOnInit() {
     this.conceptos = this.dataService.conceptosIngreso;
     this.formatosPago = this.dataService.formatosPago;
     this.estados = this.dataService.estadosIngreso;
 
+    this.clubes = await this.dataService.getClubes();
+    console.log('clubes cargados en ingresos', this.clubes);
+
+    this.logosClubes = {};
+    for (const club of this.clubes) {
+      this.logosClubes[club.nombre] = club.logo || 'assets/img/clubs/default.png';
+    }
+
     this.form = this.fb.group({
       club: ['', Validators.required],
       division: ['', Validators.required],
-      subdivision: ['', Validators.required],
+      subdivision: [[], Validators.required],
       concepto: ['', Validators.required],
       formatoPago: ['', Validators.required],
       estado: ['', Validators.required],
@@ -80,53 +92,107 @@ export class IngresosPage implements OnInit {
       observaciones: ['']
     });
 
-    this.form.get('division')?.valueChanges.subscribe((division: string) => {
-      this.subdivisionesFiltradas = this.dataService.getSubdivisionesPorDivision(division);
-      this.form.get('subdivision')?.setValue('', { emitEvent: false });
+    this.clubSub = this.form.get('club')?.valueChanges.subscribe(async (club: string) => {
+      this.divisionesFiltradas = await this.dataService.getDivisionesPorClub(club);
+      console.log('club seleccionado', club);
+      console.log('divisiones encontradas', this.divisionesFiltradas);
+      this.subdivisionesFiltradas = [];
+
+      this.form.patchValue({
+        division: '',
+        subdivision: ''
+      }, { emitEvent: false });
+    });
+
+    this.divisionSub = this.form.get('division')?.valueChanges.subscribe(async (division: string) => {
+      const club = this.form.get('club')?.value;
+
+      if (!club || !division) {
+        this.subdivisionesFiltradas = [];
+        this.form.get('subdivision')?.setValue('', { emitEvent: false });
+        return;
+      }
+
+      this.subdivisionesFiltradas =
+        await this.dataService.getSubdivisionesPorClubYDivision(club, division);
+
+      const subdivisionActual = this.form.get('subdivision')?.value;
+      const subdivisionValida = this.subdivisionesFiltradas.includes(subdivisionActual);
+
+      if (!subdivisionValida) {
+        this.form.get('subdivision')?.setValue('', { emitEvent: false });
+      }
+    });
+
+    this.routeSub = this.route.queryParamMap.subscribe(async params => {
+      const id = params.get('id');
+      const modo = params.get('modo');
+      const origen = params.get('origen');
+
+      this.origen = origen === 'admin' ? 'admin' : 'cajera';
+
+      if (id && modo === 'editar') {
+        await this.cargarModoEdicion(id);
+      } else {
+        this.resetFormularioNuevo();
+      }
     });
   }
 
-  async ionViewWillEnter() {
-  const id = this.route.snapshot.queryParamMap.get('id');
-  const modo = this.route.snapshot.queryParamMap.get('modo');
-  const origen = this.route.snapshot.queryParamMap.get('origen');
+  ngOnDestroy() {
+    this.routeSub?.unsubscribe();
+    this.clubSub?.unsubscribe();
+    this.divisionSub?.unsubscribe();
+  }
 
-  this.origen = origen === 'admin' ? 'admin' : 'cajera';
-
-  if (id && modo === 'editar') {
+  private async cargarModoEdicion(id: string) {
     this.modoEditar = true;
     this.idEditando = id;
+    this.guardando = false;
+    this.esperandoConfirmacion = false;
 
     const ingresos = await this.dataService.getIngresos();
     const registro = ingresos.find(i => i.id === id);
 
-    if (registro) {
-      this.valoresOriginales = { ...registro };
-      this.subdivisionesFiltradas =
-        this.dataService.getSubdivisionesPorDivision(registro.division);
-
-      this.form.patchValue({
-        club: registro.club,
-        division: registro.division,
-        subdivision: registro.subdivision,
-        concepto: registro.concepto,
-        formatoPago: registro.formatoPago,
-        estado: registro.estado,
-        monto: registro.monto,
-        responsable: registro.responsable,
-        fechaCreacion: registro.fechaCreacion,
-        fechaLimite: registro.fechaLimite,
-        observaciones: registro.observaciones ?? ''
-      }, { emitEvent: false });
+    if (!registro) {
+      console.error('No se encontró el ingreso a editar');
+      return;
     }
-  } else {
-    this.resetFormularioNuevo();
+
+    this.valoresOriginales = { ...registro };
+
+    this.divisionesFiltradas =
+      await this.dataService.getDivisionesPorClub(registro.club);
+
+    this.subdivisionesFiltradas =
+      await this.dataService.getSubdivisionesPorClubYDivision(
+        registro.club,
+        registro.division
+      );
+
+    this.form.patchValue({
+      club: registro.club,
+      division: registro.division,
+      subdivision: registro.subdivision,
+      concepto: registro.concepto,
+      formatoPago: registro.formatoPago,
+      estado: registro.estado,
+      monto: registro.monto,
+      responsable: registro.responsable,
+      fechaCreacion: registro.fechaCreacion,
+      fechaLimite: registro.fechaLimite,
+      observaciones: registro.observaciones ?? ''
+    }, { emitEvent: false });
+
+    this.form.markAsPristine();
+    this.form.markAsUntouched();
   }
-}
+
   resetFormularioNuevo() {
     this.modoEditar = false;
     this.idEditando = '';
     this.valoresOriginales = null;
+    this.divisionesFiltradas = [];
     this.subdivisionesFiltradas = [];
     this.guardando = false;
     this.esperandoConfirmacion = false;
@@ -190,10 +256,15 @@ export class IngresosPage implements OnInit {
       const actual = this.form.getRawValue();
 
       const clubExiste = this.clubes.some(c => c.nombre === actual.club);
-      const divisionExiste = this.divisiones.some(d => String(d) === String(actual.division));
-      const subdivisionExiste = this.dataService
-        .getSubdivisionesPorDivision(actual.division)
-        .some(s => String(s) === String(actual.subdivision));
+      const divisionExiste = await this.dataService.clubTieneDivision(
+        actual.club,
+        actual.division
+      );
+      const subdivisionExiste = await this.dataService.clubTieneSubdivision(
+        actual.club,
+        actual.division,
+        actual.subdivision
+      );
       const conceptoExiste = this.conceptos.some(c => String(c) === String(actual.concepto));
       const formatoPagoExiste = this.formatosPago.some(f => String(f) === String(actual.formatoPago));
       const estadoExiste = this.estados.some(e => String(e) === String(actual.estado));
@@ -204,12 +275,12 @@ export class IngresosPage implements OnInit {
       }
 
       if (!divisionExiste) {
-        console.error('La división seleccionada no existe');
+        console.error('La división seleccionada no existe para el club');
         return;
       }
 
       if (!subdivisionExiste) {
-        console.error('La subdivisión no corresponde a la división seleccionada');
+        console.error('La subdivisión no corresponde al club y división seleccionados');
         return;
       }
 
@@ -271,12 +342,8 @@ export class IngresosPage implements OnInit {
         localStorage.setItem('historial_mensaje_color', 'success');
       }
 
-      this.resetFormularioNuevo();
-      if (this.origen === 'admin') {
-        this.router.navigate(['/historial-admin']);
-      } else {
-        this.router.navigate(['/historial']);
-      }
+      const destino = this.origen === 'admin' ? '/historial-admin' : '/historial';
+      this.router.navigate([destino]);
     } catch (e) {
       console.error('Error al guardar:', e);
     } finally {
@@ -286,14 +353,14 @@ export class IngresosPage implements OnInit {
   }
 
   getLogoClub(nombre: string): string {
-    return this.dataService.getLogoClub(nombre);
+    return this.logosClubes[nombre] || 'assets/img/clubs/default.png';
   }
 
   volver() {
-  if (this.origen === 'admin') {
-    this.router.navigate(['/configuraciones']);
-  } else {
-    this.router.navigate(['/home']);
+    if (this.origen === 'admin') {
+      this.router.navigate(['/historial-admin']);
+    } else {
+      this.router.navigate(['/home']);
+    }
   }
-}
 }

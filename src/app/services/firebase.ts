@@ -2,13 +2,17 @@ import { Injectable } from '@angular/core';
 import { initializeApp } from 'firebase/app';
 import {
   getFirestore, collection, getDocs, addDoc,
-  updateDoc, deleteDoc, doc, query, orderBy, Firestore
+  updateDoc, deleteDoc, doc, query, orderBy, Firestore, setDoc
 } from 'firebase/firestore';
+import {
+  getStorage, ref, uploadBytes, getDownloadURL, FirebaseStorage
+} from 'firebase/storage';
 import { StorageService } from './storage';
 import { Ingreso } from '../models/ingreso.model';
 import { Egreso } from '../models/egreso.model';
 import { Temporada } from '../models/temporada.model';
 import { Partido } from '../models/partido.model';
+import { Club } from '../models/club.model';
 import { environment } from '../../environments/environment';
 
 @Injectable({
@@ -16,11 +20,14 @@ import { environment } from '../../environments/environment';
 })
 export class FirebaseService extends StorageService {
   private db: Firestore;
+  private storageFs: FirebaseStorage;
 
   constructor() {
     super();
     const app = initializeApp(environment.firebase);
     this.db = getFirestore(app);
+    this.storageFs = getStorage(app);
+
   }
 
   private getFechaSolo(): string {
@@ -233,6 +240,77 @@ export class FirebaseService extends StorageService {
       return true;
     } catch {
       return false;
+    }
+  }
+
+  // ── Clubes ──────────────────────────────────────
+
+  async subirLogoClub(file: File, clubId: string): Promise<string> {
+    const ext = file.name.split('.').pop() || 'png';
+    const path = `clubes/${clubId}/logo-${Date.now()}.${ext}`;
+    const storageRef = ref(this.storageFs, path);
+
+    await uploadBytes(storageRef, file, { contentType: file.type });
+    return await getDownloadURL(storageRef);
+  }
+
+  async getClubes(): Promise<Club[]> {
+    try {
+      const q = query(
+        collection(this.db, 'clubes'), 
+        orderBy('nombre', 'asc'));
+      const snap = await getDocs(q);
+      return snap.docs.map(d => {
+        const data = d.data() as Omit<Club, 'id'>;
+        return {
+          id: d.id,
+          ...data
+        } as Club;
+      });
+    } catch (e) {
+      console.error('Error getClubes:', e);
+      return [];
+    }
+  }
+
+  async guardarClub(club: Club): Promise<void> {
+  try {
+    const { id, ...datos } = club;
+    const refDoc = doc(this.db, 'clubes', id);
+
+    await setDoc(refDoc, {
+      ...datos,
+      creadoEn: club.creadoEn ?? this.getFechaSolo(),
+      actualizadoEn: this.getFechaSolo()
+    });
+  } catch (e) {
+    console.error('Error guardarClub:', e);
+    throw e;
+  }
+}
+  
+
+  async actualizarClub(club: Club): Promise<void> {
+  try {
+    const { id, ...datos } = club;
+    const refDoc = doc(this.db, 'clubes', id);
+
+    await updateDoc(refDoc, {
+      ...datos,
+      actualizadoEn: this.getFechaSolo()
+    });
+  } catch (e) {
+    console.error('Error actualizarClub:', e);
+    throw e;
+  }
+}
+
+  async eliminarClub(id: string): Promise<void> {
+    try {
+      await deleteDoc(doc(this.db, 'clubes', id));
+    } catch (e) {
+      console.error('Error eliminarClub:', e);
+      throw e;
     }
   }
 }

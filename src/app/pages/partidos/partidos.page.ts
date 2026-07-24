@@ -127,7 +127,7 @@ export class PartidosPage implements OnInit {
 
   temporadas: Temporada[] = [];
   clubes: Club[] = [];
-  divisiones: string[] = [];
+  divisionesFiltradas: string[] = [];
   subdivisionesFiltradas: string[] = [];
 
   selectOpts = {
@@ -163,11 +163,32 @@ export class PartidosPage implements OnInit {
     });
 
     this.temporadas = await this.dataService.getTemporadas();
-    this.clubes = this.dataService.clubes;
-    this.divisiones = this.dataService.divisiones;
+    this.clubes = await this.dataService.getClubes();
 
-    this.form.get('division')?.valueChanges.subscribe((division: string) => {
-      this.subdivisionesFiltradas = this.dataService.getSubdivisionesPorDivision(division);
+    this.form.get('equipoLocal')?.valueChanges.subscribe(async (club: string) => {
+      this.divisionesFiltradas = await this.dataService.getDivisionesPorClub(club);
+      this.subdivisionesFiltradas = [];
+
+      this.form.patchValue({
+        division: '',
+        subdivision: ''
+      }, { emitEvent: false });
+
+      this.form.updateValueAndValidity();
+    });
+
+    this.form.get('division')?.valueChanges.subscribe(async (division: string) => {
+      const club = this.form.get('equipoLocal')?.value;
+
+      if (!club || !division) {
+        this.subdivisionesFiltradas = [];
+        this.form.get('subdivision')?.setValue('', { emitEvent: false });
+        this.form.updateValueAndValidity();
+        return;
+      }
+
+      this.subdivisionesFiltradas =
+        await this.dataService.getSubdivisionesPorClubYDivision(club, division);
 
       const subdivisionActual = this.form.get('subdivision')?.value;
       const subdivisionValida = this.subdivisionesFiltradas.includes(subdivisionActual);
@@ -200,7 +221,14 @@ export class PartidosPage implements OnInit {
       if (registro) {
         this.valoresOriginales = { ...registro };
 
-        this.subdivisionesFiltradas = this.dataService.getSubdivisionesPorDivision(registro.division);
+        this.divisionesFiltradas =
+          await this.dataService.getDivisionesPorClub(registro.equipoLocal);
+
+        this.subdivisionesFiltradas =
+          await this.dataService.getSubdivisionesPorClubYDivision(
+            registro.equipoLocal,
+            registro.division
+          );
 
         this.form.patchValue({
           temporadaId: registro.temporadaId,
@@ -258,8 +286,7 @@ export class PartidosPage implements OnInit {
   async guardar() {
     if (
       this.temporadas.length === 0 ||
-      this.clubes.length === 0 ||
-      this.divisiones.length === 0
+      this.clubes.length === 0
     ) {
       return;
     }
@@ -298,13 +325,16 @@ export class PartidosPage implements OnInit {
 
       const temporadaExiste = !!temporadaSeleccionada;
 
-      const divisionExiste = this.divisiones.some(
-        d => String(d) === String(actual.division)
+      const divisionExiste = await this.dataService.clubTieneDivision(
+        actual.equipoLocal,
+        actual.division
       );
 
-      const subdivisionExiste = this.dataService
-        .getSubdivisionesPorDivision(actual.division)
-        .some(s => String(s) === String(actual.subdivision));
+      const subdivisionExiste = await this.dataService.clubTieneSubdivision(
+        actual.equipoLocal,
+        actual.division,
+        actual.subdivision
+      );
 
       const clubLocalExiste = this.clubes.some(
         c => c.nombre === String(actual.equipoLocal)
@@ -320,12 +350,12 @@ export class PartidosPage implements OnInit {
       }
 
       if (!divisionExiste) {
-        console.error('La división seleccionada no existe');
+        console.error('La división seleccionada no existe para el club local');
         return;
       }
 
       if (!subdivisionExiste) {
-        console.error('La subdivisión no corresponde a la división seleccionada');
+        console.error('La subdivisión no corresponde a la división seleccionada para el club local');
         return;
       }
 

@@ -5,7 +5,7 @@
     Volver
   </ion-button>
 
-  <div class="contenedor">
+  <div class="contenedor" *ngIf="form">
     <ion-card class="card-form">
 
       <h1 class="ion-text-center">
@@ -68,7 +68,7 @@
                   labelPlacement="stacked"
                   placeholder="Selecciona división"
                   [interfaceOptions]="selectOpts">
-                  <ion-select-option *ngFor="let d of divisiones" [value]="d">
+                  <ion-select-option *ngFor="let d of divisionesFiltradas" [value]="d">
                     {{ d }}
                   </ion-select-option>
                 </ion-select>
@@ -85,7 +85,8 @@
                   fill="outline"
                   label="Subdivisión *"
                   labelPlacement="stacked"
-                  placeholder="Selecciona subdivisión"
+                  placeholder="Selecciona  una o más subdivisiones"
+                  [multiple]="true"
                   [interfaceOptions]="selectOpts">
                   <ion-select-option *ngFor="let s of subdivisionesFiltradas" [value]="s">
                     {{ s }}
